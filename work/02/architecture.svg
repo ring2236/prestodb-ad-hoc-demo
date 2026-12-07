@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="540" viewBox="0 0 1280 540" role="img" aria-labelledby="title description">
+  <title id="title">PrestoDB 跨源查询架构示意</title>
+  <desc id="description">客户端向 Coordinator 提交 SQL 并取回结果。Coordinator 向两个 Worker 调度任务。Worker 可以通过 TPC-H Connector 生成订单，或通过 PostgreSQL Connector 从数据库读取客户分组。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#35617d"/>
+    </marker>
+  </defs>
+  <rect width="1280" height="540" rx="24" fill="#f5f8fb"/>
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#16354a">
+    <text x="48" y="58" font-size="19" fill="#35617d">架构示意 · PrestoDB 0.298.1</text>
+    <rect x="40" y="222" width="140" height="104" rx="14" fill="#fff" stroke="#a4bbc8"/>
+    <rect x="288" y="222" width="225" height="104" rx="14" fill="#deeff9" stroke="#81aec8"/>
+    <rect x="619" y="138" width="214" height="272" rx="18" fill="#e6f1f7" stroke="#81aec8"/>
+    <rect x="639" y="195" width="174" height="68" rx="12" fill="#fff" stroke="#a4bbc8"/>
+    <rect x="639" y="310" width="174" height="68" rx="12" fill="#fff" stroke="#a4bbc8"/>
+    <rect x="982" y="133" width="258" height="126" rx="14" fill="#fff" stroke="#a4bbc8"/>
+    <rect x="982" y="290" width="258" height="126" rx="14" fill="#fff" stroke="#a4bbc8"/>
+    <g stroke="#35617d" stroke-width="2.5" fill="none" marker-end="url(#arrow)">
+      <path d="M180 251 H284"/>
+      <path d="M288 299 H184"/>
+      <path d="M513 274 H578 V229 H635"/>
+      <path d="M578 274 V344 H635"/>
+      <path d="M982 196 H907 V255 H837"/>
+      <path d="M982 353 H907 V293 H837"/>
+    </g>
+    <g text-anchor="middle">
+      <g font-size="22" font-weight="700">
+        <text x="110" y="269">客户端</text>
+        <text x="400" y="269">Coordinator</text>
+        <text x="726" y="175">Worker 节点</text>
+        <text x="726" y="237">Worker 1</text>
+        <text x="726" y="352">Worker 2</text>
+        <text x="1111" y="171">TPC-H 订单</text>
+        <text x="1111" y="328">PostgreSQL 客户分组</text>
+      </g>
+      <g font-size="17" fill="#35617d">
+        <text x="110" y="298">Presto CLI</text>
+        <text x="400" y="298">规划与调度</text>
+        <text x="233" y="240">提交 SQL</text>
+        <text x="233" y="324">取结果</text>
+        <text x="567" y="204">调度任务</text>
+        <text x="1111" y="203">tpch.tiny.orders</text>
+        <text x="1111" y="232">TPC-H Connector 即时生成</text>
+        <text x="1111" y="360">pg.public.customer_groups</text>
+        <text x="1111" y="389">PostgreSQL Connector 经 JDBC 读取</text>
+      </g>
+    </g>
+    <text x="48" y="489" font-size="18" fill="#35617d">右侧箭头表示数据进入 Worker 的两种来源。实际任务分配以执行计划和运行记录为准。</text>
+  </g>
+</svg>
