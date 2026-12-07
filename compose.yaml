@@ -1,0 +1,35 @@
+x-presto: &presto
+  image: prestodb/presto:0.298.1
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  coordinator:
+    <<: *presto
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./demo/coordinator.properties:/opt/presto-server/etc/config.properties:ro
+      - ./demo/catalog:/opt/presto-server/etc/catalog:ro
+      - ./demo/jvm.config:/opt/presto-server/etc/jvm.config:ro
+  worker:
+    <<: *presto
+    scale: 2
+    volumes:
+      - ./demo/worker.properties:/opt/presto-server/etc/config.properties:ro
+      - ./demo/catalog:/opt/presto-server/etc/catalog:ro
+      - ./demo/jvm.config:/opt/presto-server/etc/jvm.config:ro
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: demo
+      POSTGRES_PASSWORD: demo
+    volumes:
+      - ./demo/customers.sql:/docker-entrypoint-initdb.d/customers.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "demo", "-d", "demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
