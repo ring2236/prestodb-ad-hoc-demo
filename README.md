@@ -17,6 +17,21 @@
 
 第 3、4、6 段共用同一条 SQL，交接时指向上一个人刚讲完的计划节点。PPT 每个技术主题配一句表中这种口语说明，图和数值用本组运行后的输出。源码只截取 Driver 中上下游算子交接 Page 的几行，并解释每一行在做什么。 [EXPLAIN](https://prestodb.io/docs/0.298.1/sql/explain.html) · [Driver 源码](https://github.com/prestodb/presto/blob/0.298.1/presto-main/src/main/java/com/facebook/presto/operator/Driver.java) · [Join 策略](https://prestodb.io/docs/0.298.1/admin/properties.html#join-distribution-type)
 
+## 六人分工与课前交付
+
+| 组员 | 上台时间 | 课前负责 | 交给全组的材料 |
+| --- | --- | --- | --- |
+| 1 号 | 00–05 | 定好订单问题、共用 SQL 和样例数据，按客户逐个数订单，再按分组手算结果。 | 开场页、共用 SQL、用于核对的手算结果。 |
+| 2 号 | 05–11 | 配置 TPC-H 和 PostgreSQL 两个 Catalog，分别验证能读表。 | 两边的读表结果，以及标清请求和数据流向的架构图。 |
+| 3 号 | 11–18 | 用共用 SQL 跑 `EXPLAIN (TYPE DISTRIBUTED)`，标出扫描、过滤、Join、聚合和 Fragment 边界。 | 一份标注过的真实执行计划，提前交给 4 号。 |
+| 4 号 | 18–26 | 沿用 3 号的计划，选一个 Fragment 讲 Stage、Task、Driver 和 Operator。用 Driver 源码说明一批数据怎么交给下一步。 | 一张 Worker 执行图、两种 Join 的数据流示意图，以及带讲解的源码片段。 |
+| 5 号 | 26–34 | 搭建并预跑环境，演示跨源查询，用 `EXPLAIN ANALYZE` 指出实际读了多少行、数据在哪一步交换。 | 可重复运行的演示步骤、实测输出和备用截图。 |
+| 6 号 | 34–40 | 固定 SQL、数据和 Worker 数，只改 Join 分布策略。各预跑几次，核对结果一致，记录可观察的交换量和耗时。 | 两种策略的对照表，以及用客户名单解释广播内存开销的总结页。 |
+
+先由 **1、2、5 号**一起跑通两个 Catalog 和共用 SQL，用手算结果核对。随后 **3 号**导出执行计划，**4 号**接着讲 Worker 如何执行，**6 号**沿用同一条 SQL 做对照。全组用同一个 PrestoDB 版本。先用单节点排练跨源查询和计划讲解，有条件再用两个 Worker 测节点之间的数据交换。
+
+每人负责自己那段的 PPT 和上台讲解。每张技术页配一句外行能听懂的说明，排练时用同一份 SQL、结果和标注过的计划做交接。
+
 ## 跑演示
 
 准备 Docker 和 Docker Compose v2。三个 Presto 进程各配置了 2 GiB Java 堆上限，Docker 虚拟机建议分配至少 8 GiB 内存。Windows 可以在 WSL 的 Bash 中运行以下命令。 [官方 Docker 指南](https://www.prestodb.io/docs/current/installation/deploy-docker.html)
