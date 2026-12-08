@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="590" viewBox="0 0 1280 590" role="img" aria-labelledby="title description">
+  <title id="title">PrestoDB Worker 执行层级示意（Stage、Task、Driver、Operator、Page）</title>
+  <desc id="description">以 03 选中的 1 个 Plan Fragment 为例，展示 Coordinator 侧的 Stage 如何拆分为两个 Worker 节点上的 Task，每个 Task 内并行运行多条 Driver 算子流水线，相邻 Operator 之间按列式 Page 传递数据。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#35617d"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="590" rx="24" fill="#f5f8fb"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#16354a">
+    <!-- Header -->
+    <text x="48" y="48" font-size="20" font-weight="700" fill="#16354a">执行层级示意 · PrestoDB 0.298.1（1 Coordinator + 2 Worker）</text>
+    <text x="48" y="74" font-size="15" fill="#56768c">沿用 03 选中的 1 个 Plan Fragment（编号待 03 标注填入），从逻辑阶段下钻到 Worker 节点内的并行流水线</text>
+
+    <!-- Layer 1: Stage on Coordinator -->
+    <rect x="48" y="96" width="1184" height="76" rx="14" fill="#deeff9" stroke="#81aec8" stroke-width="1.5"/>
+    <rect x="68" y="114" width="114" height="40" rx="10" fill="#35617d"/>
+    <text x="125" y="141" font-size="18" font-weight="700" fill="#fff" text-anchor="middle">Stage</text>
+    <text x="204" y="129" font-size="18" font-weight="700">Coordinator 侧逻辑阶段：对应 1 个 Plan Fragment（订单探测与局部聚合 · 编号待 03 填入）</text>
+    <text x="204" y="156" font-size="15" fill="#35617d">Stage 用于协调器建模与调度，不在 Worker 上直接运行；它被实例化为分布在不同 Worker 上的多个 Task</text>
+
+    <!-- Arrows from Stage to Tasks -->
+    <g stroke="#35617d" stroke-width="2.2" fill="none" marker-end="url(#arrow)">
+      <path d="M640 172 V194 H448 V216"/>
+      <path d="M640 194 H1056 V216"/>
+    </g>
+    <rect x="526" y="180" width="228" height="24" rx="12" fill="#f5f8fb"/>
+    <text x="640" y="197" font-size="14" font-weight="600" fill="#35617d" text-anchor="middle">下发 Task 并按节点调度 Split</text>
+
+    <!-- Layer 2 Left: Worker 1 Task (Expanded) -->
+    <rect x="48" y="220" width="800" height="304" rx="18" fill="#e6f1f7" stroke="#81aec8" stroke-width="1.5"/>
+    <rect x="68" y="236" width="90" height="34" rx="9" fill="#35617d"/>
+    <text x="113" y="259" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Task</text>
+    <text x="174" y="259" font-size="18" font-weight="700">Worker 1 · Task（承载该 Fragment 的一份节点级执行实例）</text>
+
+    <!-- Driver 1 (Expanded) -->
+    <rect x="68" y="284" width="760" height="150" rx="14" fill="#fff" stroke="#81aec8" stroke-width="1.5"/>
+    <rect x="84" y="298" width="104" height="30" rx="8" fill="#256d85"/>
+    <text x="136" y="319" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Driver 1</text>
+    <text x="202" y="319" font-size="15" font-weight="600" fill="#16354a">最小并发执行单元：内存中的一条算子流水线（消费分到的订单 Split）</text>
+
+    <!-- Operators inside Driver 1 -->
+    <rect x="84" y="344" width="150" height="72" rx="10" fill="#f5f8fb" stroke="#81aec8"/>
+    <rect x="280" y="344" width="150" height="72" rx="10" fill="#deeff9" stroke="#256d85" stroke-width="1.5"/>
+    <rect x="476" y="344" width="150" height="72" rx="10" fill="#f5f8fb" stroke="#81aec8"/>
+    <rect x="672" y="344" width="140" height="72" rx="10" fill="#f5f8fb" stroke="#81aec8"/>
+
+    <g stroke="#256d85" stroke-width="2.2" fill="none" marker-end="url(#arrow-teal)">
+      <path d="M234 380 H276"/>
+      <path d="M430 380 H472"/>
+      <path d="M626 380 H668"/>
+    </g>
+
+    <g text-anchor="middle">
+      <!-- Page labels -->
+      <text x="255" y="370" font-size="13" font-weight="700" fill="#256d85">Page</text>
+      <text x="451" y="370" font-size="13" font-weight="700" fill="#256d85">Page</text>
+      <text x="647" y="370" font-size="13" font-weight="700" fill="#256d85">Page</text>
+
+      <!-- Operator titles -->
+      <g font-size="15" font-weight="700" fill="#16354a">
+        <text x="159" y="374">Scan + Filter</text>
+        <text x="355" y="374">LookupJoin</text>
+        <text x="551" y="374">Partial Agg</text>
+        <text x="742" y="374">TaskOutput</text>
+      </g>
+      <g font-size="13" fill="#35617d">
+        <text x="159" y="398">扫描并过滤旧订单</text>
+        <text x="355" y="398">按 custkey 配分组</text>
+        <text x="551" y="398">局部按组计数</text>
+        <text x="742" y="398">写入输出缓冲</text>
+      </g>
+    </g>
+
+    <!-- Driver 2..N (Compact) -->
+    <rect x="68" y="448" width="760" height="58" rx="12" fill="#fff" stroke="#a4bbc8" stroke-dasharray="6 4"/>
+    <rect x="84" y="462" width="132" height="30" rx="8" fill="#56768c"/>
+    <text x="150" y="483" font-size="15" font-weight="700" fill="#fff" text-anchor="middle">Driver 2 … N</text>
+    <text x="232" y="483" font-size="15" fill="#35617d">同 Task 内并行运行的多条同构流水线：分别处理不同 Split，共享客户分组哈希表</text>
+
+    <!-- Layer 2 Right: Worker 2 Task (Summary) -->
+    <rect x="880" y="220" width="352" height="304" rx="18" fill="#e6f1f7" stroke="#81aec8" stroke-width="1.5"/>
+    <rect x="900" y="236" width="90" height="34" rx="9" fill="#35617d"/>
+    <text x="945" y="259" font-size="16" font-weight="700" fill="#fff" text-anchor="middle">Task</text>
+    <text x="1006" y="259" font-size="18" font-weight="700">Worker 2 · Task</text>
+
+    <rect x="900" y="286" width="312" height="60" rx="10" fill="#fff" stroke="#a4bbc8"/>
+    <text x="918" y="311" font-size="15" font-weight="700">Driver 1 · 同构算子流水线</text>
+    <text x="918" y="334" font-size="13.5" fill="#35617d">处理分配到 Worker 2 的订单 Split</text>
+
+    <rect x="900" y="360" width="312" height="60" rx="10" fill="#fff" stroke="#a4bbc8" stroke-dasharray="6 4"/>
+    <text x="918" y="385" font-size="15" font-weight="700">Driver 2 … N · 并行推进</text>
+    <text x="918" y="408" font-size="13.5" fill="#35617d">同样按 Page 流经扫描、连接、局部计数</text>
+
+    <rect x="900" y="434" width="312" height="72" rx="10" fill="#deeff9" stroke="#81aec8"/>
+    <text x="1056" y="460" font-size="15" font-weight="700" text-anchor="middle">两个 Worker 的输出去向</text>
+    <text x="1056" y="484" font-size="13.5" fill="#35617d" text-anchor="middle">经 Exchange 汇入下一 Stage 合并最终计数</text>
+
+    <!-- Footer plain-language explanation -->
+    <text x="48" y="560" font-size="15.5" fill="#35617d">口语理解：Stage 像分工表，Task 是每台机器领到的工位，Driver 是工位里同时开动的流水线，Operator 是每道工序，Page 是每次传递的一批记录。</text>
+  </g>
+</svg>
