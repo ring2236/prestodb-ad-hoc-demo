@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="630" viewBox="0 0 1280 630" role="img" aria-labelledby="title description">
+  <title id="title">单条 Driver 算子流水线与 Page 交接示意</title>
+  <desc id="description">以订单统计 SQL 为例，展示 Probe 主 Driver 中扫描过滤、Hash Join 探测、局部哈希聚合与任务输出算子如何通过列式 Page 衔接，配套的 Build 流水线如何构建客户分组哈希表，以及 PrestoDB 0.298.1 Driver.java 第 436 至 474 行的四步交接逻辑。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#35617d"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="630" rx="24" fill="#f5f8fb"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#16354a">
+    <!-- Header -->
+    <text x="48" y="48" font-size="20" font-weight="700">单条 Driver 算子流水线与 Page 交接示意 · PrestoDB 0.298.1</text>
+    <text x="48" y="74" font-size="15" fill="#56768c">对应 orders-by-group.sql 与客户分组（1/2→retail，4→enterprise）；具体 Fragment 编号与算子名待 03/05 实测计划对齐</text>
+
+    <!-- Band 1: Probe Driver Pipeline -->
+    <rect x="48" y="96" width="1184" height="174" rx="16" fill="#e6f1f7" stroke="#81aec8" stroke-width="1.5"/>
+    <text x="68" y="124" font-size="16" font-weight="700">Probe 主流水线（订单探测侧 Driver，逐页流过 4 个 Operator）</text>
+
+    <!-- Split Input -->
+    <rect x="68" y="152" width="112" height="88" rx="12" fill="#fff" stroke="#a4bbc8" stroke-dasharray="5 3"/>
+    <text x="124" y="182" font-size="15" font-weight="700" text-anchor="middle">订单 Split</text>
+    <text x="124" y="205" font-size="13" fill="#35617d" text-anchor="middle">tpch.tiny</text>
+    <text x="124" y="224" font-size="13" fill="#35617d" text-anchor="middle">.orders</text>
+
+    <!-- Op 1: ScanFilterAndProject -->
+    <rect x="216" y="140" width="212" height="112" rx="12" fill="#fff" stroke="#35617d" stroke-width="1.6"/>
+    <text x="322" y="166" font-size="15" font-weight="700" text-anchor="middle">ScanFilterAndProject</text>
+    <text x="322" y="190" font-size="13.5" fill="#35617d" text-anchor="middle">扫描订单并过滤旧记录</text>
+    <text x="322" y="212" font-size="12.5" fill="#256d85" font-family="Menlo, Monaco, Consolas, monospace" text-anchor="middle">orderdate &gt;= 1995-01-01</text>
+    <text x="322" y="235" font-size="13" fill="#56768c" text-anchor="middle">仅投影保留 custkey 列</text>
+
+    <!-- Op 2: LookupJoinOperator -->
+    <rect x="482" y="140" width="212" height="112" rx="12" fill="#deeff9" stroke="#256d85" stroke-width="2"/>
+    <text x="588" y="166" font-size="15" font-weight="700" text-anchor="middle">LookupJoinOperator</text>
+    <text x="588" y="190" font-size="13.5" fill="#35617d" text-anchor="middle">按 custkey 查客户分组表</text>
+    <text x="588" y="212" font-size="13" fill="#256d85" text-anchor="middle">1/2→retail · 4→enterprise</text>
+    <text x="588" y="235" font-size="13" fill="#56768c" text-anchor="middle">未命中客户直接丢弃</text>
+
+    <!-- Op 3: HashAggregationOperator -->
+    <rect x="748" y="140" width="206" height="112" rx="12" fill="#fff" stroke="#35617d" stroke-width="1.6"/>
+    <text x="851" y="166" font-size="15" font-weight="700" text-anchor="middle">HashAggregation</text>
+    <text x="851" y="190" font-size="13.5" fill="#35617d" text-anchor="middle">局部按组计数（Partial）</text>
+    <text x="851" y="212" font-size="12.5" fill="#256d85" font-family="Menlo, Monaco, Consolas, monospace" text-anchor="middle">GROUP BY customer_group</text>
+    <text x="851" y="235" font-size="13" fill="#56768c" text-anchor="middle">收到 finish() 后刷出计数</text>
+
+    <!-- Op 4: PartitionedOutputOperator -->
+    <rect x="1008" y="140" width="204" height="112" rx="12" fill="#fff" stroke="#35617d" stroke-width="1.6"/>
+    <text x="1110" y="166" font-size="15" font-weight="700" text-anchor="middle">PartitionedOutput</text>
+    <text x="1110" y="190" font-size="13.5" fill="#35617d" text-anchor="middle">写入 Task 输出缓冲</text>
+    <text x="1110" y="212" font-size="13" fill="#256d85" text-anchor="middle">经 Exchange 送往下一 Stage</text>
+    <text x="1110" y="235" font-size="13" fill="#56768c" text-anchor="middle">汇总成最终分组订单数</text>
+
+    <!-- Pipeline arrows -->
+    <g stroke="#256d85" stroke-width="2.2" fill="none" marker-end="url(#arrow-teal)">
+      <path d="M180 196 H212"/>
+      <path d="M428 196 H478"/>
+      <path d="M694 196 H744"/>
+      <path d="M954 196 H1004"/>
+    </g>
+    <g text-anchor="middle" font-size="12.5" font-weight="700" fill="#256d85">
+      <text x="453" y="186">Page</text>
+      <text x="719" y="186">Page</text>
+      <text x="979" y="186">Page</text>
+    </g>
+    <g text-anchor="middle" font-size="11.5" fill="#56768c">
+      <text x="453" y="214">custkey</text>
+      <text x="719" y="214">group</text>
+      <text x="979" y="214">局部数</text>
+    </g>
+
+    <!-- Band 2 Left: Columnar Page illustration -->
+    <rect x="48" y="306" width="510" height="130" rx="14" fill="#fff" stroke="#81aec8" stroke-width="1.5"/>
+    <text x="68" y="334" font-size="15" font-weight="700">Page 列式组织（每列 1 个 Block，共 positionCount 行）</text>
+    <!-- Block 0 -->
+    <rect x="68" y="350" width="152" height="30" rx="6" fill="#deeff9" stroke="#81aec8"/>
+    <text x="144" y="370" font-size="13" font-weight="700" text-anchor="middle">Block 0 · custkey</text>
+    <rect x="228" y="350" width="310" height="30" rx="6" fill="#f5f8fb" stroke="#a4bbc8"/>
+    <text x="383" y="370" font-size="12.5" font-family="Menlo, Monaco, Consolas, monospace" fill="#35617d" text-anchor="middle">[ 1 | 2 | 4 | 1 | 4 | ... ]</text>
+    <!-- Block 1 -->
+    <rect x="68" y="388" width="152" height="30" rx="6" fill="#deeff9" stroke="#81aec8"/>
+    <text x="144" y="408" font-size="13" font-weight="700" text-anchor="middle">Block 1 · group</text>
+    <rect x="228" y="388" width="310" height="30" rx="6" fill="#f5f8fb" stroke="#a4bbc8"/>
+    <text x="383" y="408" font-size="12" font-family="Menlo, Monaco, Consolas, monospace" fill="#35617d" text-anchor="middle">[ retail | retail | enterprise | ... ]</text>
+
+    <!-- Band 2 Right: Companion Build Pipeline -->
+    <rect x="584" y="306" width="648" height="130" rx="14" fill="#fff" stroke="#81aec8" stroke-width="1.5"/>
+    <text x="604" y="334" font-size="15.5" font-weight="700">同 Task 伴生 Build 流水线（先建表，供探测侧共享）</text>
+
+    <rect x="604" y="352" width="246" height="66" rx="10" fill="#f5f8fb" stroke="#a4bbc8"/>
+    <text x="727" y="379" font-size="14.5" font-weight="700" text-anchor="middle">ExchangeOperator</text>
+    <text x="727" y="402" font-size="13" fill="#35617d" text-anchor="middle">接收 pg.public.customer_groups</text>
+
+    <path d="M850 385 H898" stroke="#35617d" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+    <rect x="902" y="352" width="310" height="66" rx="10" fill="#deeff9" stroke="#256d85" stroke-width="1.5"/>
+    <text x="1057" y="379" font-size="14.5" font-weight="700" text-anchor="middle">HashBuilderOperator</text>
+    <text x="1057" y="402" font-size="13" fill="#256d85" text-anchor="middle">构建哈希表 {1→retail, 2→retail, 4→enterprise}</text>
+
+    <!-- Stepped dashed arrow from HashBuilderOperator up to LookupJoinOperator -->
+    <path d="M1100 352 V288 H588 V256" stroke="#256d85" stroke-width="2" stroke-dasharray="6 4" fill="none" marker-end="url(#arrow-teal)"/>
+    <rect x="688" y="275" width="318" height="24" rx="10" fill="#f5f8fb"/>
+    <text x="847" y="292" font-size="13" font-weight="600" fill="#256d85" text-anchor="middle">共享哈希表（未建完时 LookupJoin 阻塞让出线程）</text>
+
+    <!-- Band 3: Driver.java 4-step handoff -->
+    <rect x="48" y="460" width="1184" height="142" rx="16" fill="#deeff9" stroke="#81aec8" stroke-width="1.5"/>
+    <text x="68" y="488" font-size="16" font-weight="700">Driver.processInternal() 上下游交接循环（PrestoDB 0.298.1 · Driver.java L436–L474）</text>
+
+    <!-- 4 Step Cards -->
+    <rect x="68" y="504" width="264" height="80" rx="10" fill="#fff" stroke="#81aec8"/>
+    <text x="84" y="528" font-size="14.5" font-weight="700">① 检查阻塞与下游胃口</text>
+    <text x="84" y="550" font-size="12" font-family="Menlo, Monaco, Consolas, monospace" fill="#256d85">!isBlocked &amp;&amp; next.needsInput()</text>
+    <text x="84" y="571" font-size="12.5" fill="#56768c">阻塞即跳过；下游满则背压暂停</text>
+
+    <rect x="360" y="504" width="264" height="80" rx="10" fill="#fff" stroke="#81aec8"/>
+    <text x="376" y="528" font-size="14.5" font-weight="700">② 上游取一页并记账</text>
+    <text x="376" y="550" font-size="12" font-family="Menlo, Monaco, Consolas, monospace" fill="#256d85">page = current.getOutput()</text>
+    <text x="376" y="571" font-size="12.5" fill="#56768c">recordGetOutput 记录行数与耗时</text>
+
+    <rect x="652" y="504" width="264" height="80" rx="10" fill="#fff" stroke="#81aec8"/>
+    <text x="668" y="528" font-size="14.5" font-weight="700">③ 非空页递给下一站</text>
+    <text x="668" y="550" font-size="12" font-family="Menlo, Monaco, Consolas, monospace" fill="#256d85">next.addInput(page)</text>
+    <text x="668" y="571" font-size="12.5" fill="#56768c">要求 page!=null 且行数非零</text>
+
+    <rect x="944" y="504" width="268" height="80" rx="10" fill="#fff" stroke="#81aec8"/>
+    <text x="960" y="528" font-size="14.5" font-weight="700">④ 上游收工通知下游</text>
+    <text x="960" y="550" font-size="12" font-family="Menlo, Monaco, Consolas, monospace" fill="#256d85">isFinished() → next.finish()</text>
+    <text x="960" y="571" font-size="12.5" fill="#56768c">触发聚合刷出并回收已完成算子</text>
+
+    <g stroke="#35617d" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M332 544 H356"/>
+      <path d="M624 544 H648"/>
+      <path d="M916 544 H940"/>
+    </g>
+  </g>
+</svg>
