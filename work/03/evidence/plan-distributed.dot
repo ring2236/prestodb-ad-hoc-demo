@@ -1,0 +1,74 @@
+"digraph distributed_plan {
+subgraph cluster_0 {
+label = ""SINGLE""
+plannode_1[label=""{Output[customer_group, order_count]|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=white];
+plannode_2[label=""{Merge 1:N|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+}
+plannode_1 -> plannode_2;
+plannode_2 -> plannode_3;
+subgraph cluster_1 {
+label = ""ROUND_ROBIN""
+plannode_3[label=""{ExchangeNode[GATHER]|customer_group, count|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+plannode_4[label=""{Sort[customer_group]|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=aliceblue];
+plannode_5[label=""{Exchange 1:N|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+}
+plannode_3 -> plannode_4;
+plannode_4 -> plannode_5;
+plannode_5 -> plannode_6;
+subgraph cluster_2 {
+label = ""HASH""
+plannode_6[label=""{Project|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=bisque];
+plannode_7[label=""{Aggregate[FINAL]|count := count(count_11)\n|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=chartreuse3];
+plannode_8[label=""{ExchangeNode[REPARTITION]|customer_group|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+plannode_9[label=""{Exchange 1:N|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+}
+plannode_6 -> plannode_7;
+plannode_7 -> plannode_8;
+plannode_8 -> plannode_9;
+plannode_9 -> plannode_10;
+subgraph cluster_3 {
+label = ""SOURCE""
+plannode_10[label=""{Aggregate[PARTIAL]|count_11 := count()\n|Estimates: \{rows: ? (?), cpu: ?, memory: ?, network: ?\}
+}"", style=""rounded, filled"", shape=record, fillcolor=chartreuse3];
+plannode_11[label=""{Project|$hashvalue_17 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(customer_group), BIGINT'0'))\n|Estimates: \{rows: ? (?), cpu: ?, memory: 293,912.68, network: 293,912.68\}
+}"", style=""rounded, filled"", shape=record, fillcolor=bisque];
+plannode_12[label=""{InnerJoin[REPLICATED]|(\""custkey_0\"" = \""custkey\"")|Estimates: \{rows: ? (?), cpu: ?, memory: 293,912.68, network: 293,912.68\}
+}"", style=""rounded, filled"", shape=record, fillcolor=orange];
+plannode_13[label=""{Project|$hashvalue_13 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey_0), BIGINT'0'))\n|Estimates: \{rows: ? (?), cpu: ?, memory: 0.00, network: 0.00\}
+}"", style=""rounded, filled"", shape=record, fillcolor=bisque];
+plannode_14[label=""{TableScan | [TableHandle \{connectorId='pg', connectorHandle='pg:public.customer_groups:demo:public:customer_groups', layout='Optional[\{domains=ALL, additionalPredicate=\{\}\}]'\}]|Estimates: \{rows: ? (?), cpu: ?, memory: 0.00, network: 0.00\}
+}"", style=""rounded, filled"", shape=record, fillcolor=deepskyblue];
+plannode_15[label=""{ExchangeNode[REPARTITION]|custkey|Estimates: \{rows: 8,164 (143.51kB), cpu: 713,912.68, memory: 0.00, network: 293,912.68\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+plannode_16[label=""{Exchange 1:N|Estimates: \{rows: 8,164 (143.51kB), cpu: 566,956.34, memory: 0.00, network: 293,912.68\}
+}"", style=""rounded, filled"", shape=record, fillcolor=gold];
+}
+plannode_10 -> plannode_11;
+plannode_11 -> plannode_12;
+plannode_12 -> plannode_15 [label = ""Build""];
+plannode_15 -> plannode_16;
+plannode_16 -> plannode_17;
+plannode_12 -> plannode_13 [label = ""Probe""];
+plannode_13 -> plannode_14;
+subgraph cluster_4 {
+label = ""tpch:orders:15000""
+plannode_17[label=""{Project|$hashvalue_16 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey), BIGINT'0'))\n|Estimates: \{rows: 8,164 (143.51kB), cpu: 566,956.34, memory: 0.00, network: 0.00\}
+}"", style=""rounded, filled"", shape=record, fillcolor=bisque];
+plannode_18[label=""{Filter|(orderdate) \>= (DATE'1995-01-01')|Estimates: \{rows: 8,164 (111.62kB), cpu: 420,000.00, memory: 0.00, network: 0.00\}
+}"", style=""rounded, filled"", shape=record, fillcolor=yellow];
+plannode_19[label=""{TableScan | [TableHandle \{connectorId='tpch', connectorHandle='orders:sf0.01', layout='Optional[orders:sf0.01]'\}]|Estimates: \{rows: 15,000 (205.08kB), cpu: 210,000.00, memory: 0.00, network: 0.00\}
+}"", style=""rounded, filled"", shape=record, fillcolor=deepskyblue];
+}
+plannode_17 -> plannode_18;
+plannode_18 -> plannode_19;
+}
+"

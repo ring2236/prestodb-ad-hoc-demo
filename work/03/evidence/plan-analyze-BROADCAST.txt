@@ -1,0 +1,91 @@
+"Fragment 1 [ROUND_ROBIN] [FINISHED]
+    CPU: 13.35ms, Scheduled: 13.96ms, Input: 2 rows (44B); per task: avg.: 1.00 std.dev.: 1.00, Output: 2 rows (44B), 2 tasks
+    Output layout: [customer_group, count]
+    Output partitioning: SINGLE []
+    Output ordering: Optional[OrderingScheme {orderBy='[Ordering {variable='customer_group', sortOrder='ASC_NULLS_LAST'}]', orderings='{customer_group=ASC_NULLS_LAST}'}]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - LocalMerge[PlanNodeId 844][customer_group ASC_NULLS_LAST] => [customer_group:varchar(20), count:bigint]
+            CPU: 2.00ms (0.15%), Scheduled: 2.00ms (0.06%), Output: 2 rows (44B)
+            Input total: 2 rows (44B), avg.: 0.06 rows, std.dev.: 387.30%
+        - PartialSort[PlanNodeId 778][customer_group ASC_NULLS_LAST] => [customer_group:varchar(20), count:bigint]
+                CPU: 5.00ms (0.37%), Scheduled: 5.00ms (0.15%), Output: 2 rows (44B)
+                Input total: 2 rows (44B), avg.: 0.06 rows, std.dev.: 387.30%
+            - RemoteSource[2]  => [customer_group:varchar(20), count:bigint]
+                    CPU: 0.00ns (0.00%), Scheduled: 0.00ns (0.00%), Output: 2 rows (44B)
+                    Input total: 2 rows (44B), avg.: 0.06 rows, std.dev.: 387.30%
+
+Fragment 2 [HASH] [FINISHED]
+    CPU: 46.61ms, Scheduled: 53.20ms, Input: 31 rows (979B); per task: avg.: 15.50 std.dev.: 4.50, Output: 2 rows (44B), 2 tasks
+    Output layout: [customer_group, count]
+    Output partitioning: ROUND_ROBIN []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Project[PlanNodeId 982][projectLocality = LOCAL] => [customer_group:varchar(20), count:bigint]
+            CPU: 1.00ms (0.07%), Scheduled: 2.00ms (0.06%), Output: 2 rows (44B)
+            Input total: 2 rows (62B), avg.: 0.06 rows, std.dev.: 387.30%
+        - Aggregate(FINAL)[customer_group][$hashvalue][PlanNodeId 8] => [customer_group:varchar(20), $hashvalue:bigint, count:bigint]
+                CPU: 7.00ms (0.52%), Scheduled: 8.00ms (0.25%), Output: 2 rows (62B)
+                Input total: 31 rows (979B), avg.: 0.97 rows, std.dev.: 404.33%
+                count := ""presto.default.count""((count_11)) (1:42)
+            - LocalExchange[PlanNodeId 866][HASH][$hashvalue] (customer_group) => [customer_group:varchar(20), count_11:bigint, $hashvalue:bigint]
+                    CPU: 8.00ms (0.60%), Scheduled: 8.00ms (0.25%), Output: 31 rows (979B)
+                    Input total: 31 rows (979B), avg.: 0.97 rows, std.dev.: 147.08%
+                - RemoteSource[3]  => [customer_group:varchar(20), count_11:bigint, $hashvalue_12:bigint]
+                        CPU: 2.00ms (0.15%), Scheduled: 2.00ms (0.06%), Output: 31 rows (979B)
+                        Input total: 31 rows (979B), avg.: 0.97 rows, std.dev.: 147.08%
+
+Fragment 3 [tpch:orders:15000] [FINISHED]
+    CPU: 1.25s, Scheduled: 3.63s, Input: 15,006 rows (182B); per task: avg.: 7,503.00 std.dev.: 76.00, Output: 31 rows (979B), 2 tasks
+    Output layout: [customer_group, count_11, $hashvalue_17]
+    Output partitioning: HASH [customer_group][$hashvalue_17]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Aggregate(PARTIAL)[customer_group][$hashvalue_17][PlanNodeId 870] => [customer_group:varchar(20), $hashvalue_17:bigint, count_11:bigint]
+            CPU: 156.00ms (11.67%), Scheduled: 317.00ms (9.81%), Output: 31 rows (979B)
+            Input total: 32 rows (724B), avg.: 0.13 rows, std.dev.: 273.86%
+            count_11 := ""presto.default.count""(*) (1:42)
+        - Project[PlanNodeId 981][projectLocality = LOCAL] => [customer_group:varchar(20), $hashvalue_17:bigint]
+                CPU: 23.00ms (1.72%), Scheduled: 33.00ms (1.02%), Output: 32 rows (724B)
+                Input total: 32 rows (436B), avg.: 0.13 rows, std.dev.: 273.86%
+                $hashvalue_17 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(customer_group), BIGINT'0')) (5:10)
+            - InnerJoin[PlanNodeId 4][(""custkey"" = ""custkey_0"")][$hashvalue_13, $hashvalue_14] => [customer_group:varchar(20)]
+                    CPU: 457.00ms (34.18%), Scheduled: 2.13s (66.03%), Output: 32 rows (436B)
+                    Left (probe) Input total: 8,134 rows (142.98kB), avg.: 31.77 rows, std.dev.: 18.36%
+                    Right (build) Input total: 6 rows (182B), avg.: 0.19 rows, std.dev.: 208.17%
+                    Distribution: REPLICATED
+                - ScanFilterProject[PlanNodeId 0,773,399][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf0.01', layout='Optional[orders:sf0.01]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1995-01-01'), projectLocality = LOCAL] => [custkey:bigint, $hashvalue_13:bigint]
+                        Estimates: {source: CostBasedSourceInfo, rows: 15,000 (263.67kB), cpu: 210,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: 8,164 (143.51kB), cpu: 420,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: 8,164 (143.51kB), cpu: 566,956.34, memory: 0.00, network: 0.00}
+                        CPU: 546.00ms (40.84%), Scheduled: 578.00ms (17.88%), Output: 8,134 rows (142.98kB)
+                        Input total: 15,000 rows (0B), avg.: 58.59 rows, std.dev.: 16.18%
+                        $hashvalue_13 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey), BIGINT'0')) (2:6)
+                        custkey := tpch:custkey (2:6)
+                        orderdate := tpch:orderdate (2:6)
+                        tpch:orderstatus
+                            :: [[""F""], [""O""], [""P""]]
+                        Input: 15,000 rows (0B), Filtered: 45.77%
+                - LocalExchange[PlanNodeId 842][HASH][$hashvalue_14] (custkey_0) => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_14:bigint]
+                        Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: ?}
+                        CPU: 2.00ms (0.15%), Scheduled: 4.00ms (0.12%), Output: 6 rows (182B)
+                        Input total: 6 rows (182B), avg.: 0.19 rows, std.dev.: 387.30%
+                    - RemoteSource[4]  => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_15:bigint]
+                            CPU: 0.00ns (0.00%), Scheduled: 2.00ms (0.06%), Output: 6 rows (182B)
+                            Input total: 6 rows (182B), avg.: 0.19 rows, std.dev.: 387.30%
+
+Fragment 4 [SOURCE] [FINISHED]
+    CPU: 128.86ms, Scheduled: 138.23ms, Input: 3 rows (0B); per task: avg.: 3.00 std.dev.: 0.00, Output: 3 rows (91B), 1 tasks
+    Output layout: [custkey_0, customer_group, $hashvalue_16]
+    Output partitioning: BROADCAST []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - ScanProject[PlanNodeId 1,980][table = TableHandle {connectorId='pg', connectorHandle='pg:public.customer_groups:demo:public:customer_groups', layout='Optional[{domains=ALL, additionalPredicate={}}]'}, grouped = false, projectLocality = LOCAL] => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_16:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+            CPU: 128.00ms (9.57%), Scheduled: 137.00ms (4.24%), Output: 3 rows (91B)
+            Input total: 3 rows (0B), avg.: 3.00 rows, std.dev.: 0.00%
+            $hashvalue_16 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey_0), BIGINT'0')) (3:6)
+            LAYOUT: {domains=ALL, additionalPredicate={}}
+            custkey_0 := JdbcColumnHandle{connectorId=pg, columnName=custkey, jdbcTypeHandle=JdbcTypeHandle{jdbcType=-5, jdbcTypeName=int8, columnSize=19, decimalDigits=0}, columnType=bigint, nullable=false, comment=Optional.empty} (3:6)
+            customer_group := JdbcColumnHandle{connectorId=pg, columnName=customer_group, jdbcTypeHandle=JdbcTypeHandle{jdbcType=12, jdbcTypeName=varchar, columnSize=20, decimalDigits=0}, columnType=varchar(20), nullable=false, comment=Optional.empty} (3:6)
+            Input: 3 rows (0B), Filtered: 0.00%
+
+"
