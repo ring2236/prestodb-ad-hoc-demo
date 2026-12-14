@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="610" viewBox="0 0 1280 610" role="img" aria-labelledby="title description">
+  <title id="title">PrestoDB Worker 执行层级（对照默认计划 Fragment 4 与 Fragment 3）</title>
+  <desc id="description">对照 PrestoDB 0.298.1 默认执行计划，展示 Fragment 4 如何拆为 2 个 Worker 上的 2 个 Task 并广播 8,134 行过滤订单，以及 Fragment 3 如何在 1 个 Task 内通过 3 条 Pipeline 与多条并发 Driver 完成构建哈希表、探测 Join 与局部聚合。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#35617d"/>
+    </marker>
+    <marker id="arrow-teal" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto-start-reverse" viewBox="0 0 8 8">
+      <path d="M0 0 L8 4 L0 8 Z" fill="#256d85"/>
+    </marker>
+  </defs>
+
+  <rect width="1280" height="610" rx="24" fill="#f5f8fb"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" fill="#16354a">
+    <!-- Header -->
+    <text x="48" y="46" font-size="20" font-weight="700">Worker 执行层级对照 · PrestoDB 0.298.1（默认计划 Fragment 4 与 Fragment 3）</text>
+    <text x="48" y="72" font-size="14.5" fill="#56768c">拓扑：1 Coordinator + 2 Worker（0.298.1-9e1b45f）；Stage 在 Coordinator 建模调度，Task 与 Driver 在 Worker 实际执行</text>
+
+    <!-- Left Panel: Stage 4 / Fragment 4 (Multi-Task example) -->
+    <rect x="48" y="94" width="348" height="456" rx="18" fill="#e6f1f7" stroke="#81aec8" stroke-width="1.5"/>
+    <rect x="64" y="110" width="316" height="68" rx="12" fill="#deeff9" stroke="#81aec8"/>
+    <rect x="76" y="122" width="74" height="28" rx="7" fill="#35617d"/>
+    <text x="113" y="141" font-size="13.5" font-weight="700" fill="#fff" text-anchor="middle">Stage 4</text>
+    <text x="160" y="141" font-size="15" font-weight="700">Fragment 4（多 Task 对照）</text>
+    <text x="76" y="167" font-size="12.5" fill="#35617d">分布 [tpch:orders:15000] · 跨 2 个 Worker</text>
+
+    <!-- Arrows to 2 Tasks -->
+    <g stroke="#35617d" stroke-width="2" fill="none" marker-end="url(#arrow)">
+      <path d="M222 178 V204"/>
+    </g>
+
+    <!-- Task 4.0 -->
+    <rect x="64" y="208" width="316" height="96" rx="12" fill="#fff" stroke="#81aec8"/>
+    <rect x="76" y="220" width="80" height="26" rx="6" fill="#35617d"/>
+    <text x="116" y="238" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Task 4.0</text>
+    <text x="166" y="238" font-size="14" font-weight="700">Worker 1 · ScanFilterProject</text>
+    <text x="76" y="264" font-size="12.5" fill="#35617d">输入约 7,500 行订单（Split 并发扫描）</text>
+    <text x="76" y="286" font-size="12" fill="#56768c">过滤 orderdate &gt;= 1995-01-01，留 custkey</text>
+
+    <!-- Task 4.1 -->
+    <rect x="64" y="318" width="316" height="96" rx="12" fill="#fff" stroke="#81aec8"/>
+    <rect x="76" y="330" width="80" height="26" rx="6" fill="#35617d"/>
+    <text x="116" y="348" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Task 4.1</text>
+    <text x="166" y="348" font-size="14" font-weight="700">Worker 2 · ScanFilterProject</text>
+    <text x="76" y="374" font-size="12.5" fill="#35617d">输入约 7,500 行订单（Split 并发扫描）</text>
+    <text x="76" y="396" font-size="12" fill="#56768c">同样在扫描阶段融合过滤与哈希列投影</text>
+
+    <!-- Fragment 4 Output Summary -->
+    <rect x="64" y="432" width="316" height="100" rx="12" fill="#deeff9" stroke="#256d85" stroke-width="1.5"/>
+    <text x="222" y="458" font-size="14" font-weight="700" text-anchor="middle">Fragment 4 合计输出（2 Tasks）</text>
+    <text x="222" y="482" font-size="13" fill="#16354a" text-anchor="middle">15,000 行 → 过滤 45.77% → 8,134 行</text>
+    <text x="222" y="505" font-size="12.5" fill="#256d85" font-weight="600" text-anchor="middle">Output: BROADCAST (142.98 kB)</text>
+
+    <!-- Exchange Arrow from Fragment 4 to Fragment 3 -->
+    <path d="M396 264 H466" stroke="#256d85" stroke-width="2.6" fill="none" marker-end="url(#arrow-teal)"/>
+    <text x="433" y="250" font-size="11.5" font-weight="700" fill="#256d85" text-anchor="middle">BROADCAST</text>
+    <text x="433" y="284" font-size="11.5" fill="#56768c" text-anchor="middle">8,134 行</text>
+
+    <!-- Right Panel: Stage 3 / Fragment 3 (Single Task, 3 Pipelines, Multi-Driver) -->
+    <rect x="470" y="94" width="762" height="456" rx="18" fill="#e6f1f7" stroke="#81aec8" stroke-width="1.5"/>
+
+    <!-- Stage 3 Header -->
+    <rect x="488" y="110" width="726" height="68" rx="12" fill="#deeff9" stroke="#81aec8"/>
+    <rect x="502" y="122" width="76" height="28" rx="7" fill="#35617d"/>
+    <text x="540" y="141" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Stage 3</text>
+    <text x="592" y="141" font-size="16" font-weight="700">Fragment 3 [SOURCE] · 03 交接的核心执行片段</text>
+    <text x="502" y="167" font-size="13" fill="#35617d">PostgreSQL 客户表仅 1 个 Split → 仅实例化 1 个 Task，包含两路 Join 输入、3 条 Pipeline 与多个 Driver 实例</text>
+
+    <!-- Single Task Container -->
+    <rect x="488" y="192" width="726" height="340" rx="14" fill="#f5f8fb" stroke="#81aec8" stroke-width="1.4"/>
+    <rect x="502" y="204" width="90" height="26" rx="6" fill="#35617d"/>
+    <text x="547" y="222" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Task 3.0</text>
+    <text x="604" y="222" font-size="15" font-weight="700">单个 Worker 节点承载：1 Task · 3 条 Pipeline（task.concurrency = 16）</text>
+
+    <!-- Pipeline 1 (Build Fetch) -->
+    <rect x="502" y="242" width="340" height="98" rx="11" fill="#fff" stroke="#81aec8"/>
+    <rect x="514" y="252" width="144" height="24" rx="6" fill="#56768c"/>
+    <text x="586" y="269" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Pipeline 1 · 16 Drivers</text>
+    <text x="668" y="269" font-size="13" font-weight="700">远端拉取与本地分发</text>
+    <text x="514" y="298" font-size="12.5" font-family="Menlo, Monaco, Consolas, monospace" fill="#256d85">ExchangeOp → LocalExchangeSink</text>
+    <text x="514" y="324" font-size="12.5" fill="#56768c">接收 8,134 行订单，按 HASH(custkey) 本地分区</text>
+
+    <!-- Arrow P1 -> P2 -->
+    <path d="M842 291 H872" stroke="#256d85" stroke-width="2" fill="none" marker-end="url(#arrow-teal)"/>
+
+    <!-- Pipeline 2 (Build Hash Table) -->
+    <rect x="876" y="242" width="324" height="98" rx="11" fill="#deeff9" stroke="#256d85" stroke-width="1.5"/>
+    <rect x="888" y="252" width="144" height="24" rx="6" fill="#256d85"/>
+    <text x="960" y="269" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Pipeline 2 · 16 Drivers</text>
+    <text x="1042" y="269" font-size="13" font-weight="700">构建哈希表</text>
+    <text x="888" y="298" font-size="12.5" font-family="Menlo, Monaco, Consolas, monospace" fill="#16354a">LocalExchangeSrc → HashBuilder</text>
+    <text x="888" y="324" font-size="12.5" fill="#35617d">均值约 508.38 行/实例，共建订单哈希表</text>
+
+    <!-- Arrow P2 -> LookupJoin in P3 -->
+    <path d="M1038 340 V356 H710 V366" stroke="#256d85" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arrow-teal)"/>
+
+    <!-- Pipeline 3 (Probe + Project + Partial Agg + Output) -->
+    <rect x="502" y="368" width="698" height="148" rx="12" fill="#fff" stroke="#256d85" stroke-width="1.8"/>
+    <rect x="514" y="380" width="136" height="26" rx="7" fill="#256d85"/>
+    <text x="582" y="398" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">Pipeline 3 · 1 Driver</text>
+    <text x="662" y="398" font-size="14" font-weight="700">Probe 主流水线（Operator 间按列式 Page 交接）</text>
+
+    <!-- 5 Operators in Pipeline 3 -->
+    <rect x="514" y="418" width="118" height="82" rx="8" fill="#f5f8fb" stroke="#81aec8"/>
+    <rect x="652" y="418" width="118" height="82" rx="8" fill="#deeff9" stroke="#256d85" stroke-width="1.4"/>
+    <rect x="790" y="418" width="118" height="82" rx="8" fill="#f5f8fb" stroke="#81aec8"/>
+    <rect x="928" y="418" width="122" height="82" rx="8" fill="#f5f8fb" stroke="#81aec8"/>
+    <rect x="1070" y="418" width="118" height="82" rx="8" fill="#f5f8fb" stroke="#81aec8"/>
+
+    <g stroke="#256d85" stroke-width="1.8" fill="none" marker-end="url(#arrow-teal)">
+      <path d="M632 459 H649"/>
+      <path d="M770 459 H787"/>
+      <path d="M908 459 H925"/>
+      <path d="M1050 459 H1067"/>
+    </g>
+
+    <g text-anchor="middle">
+      <g font-size="13" font-weight="700" fill="#16354a">
+        <text x="573" y="443">ScanProject</text>
+        <text x="711" y="443">LookupJoin</text>
+        <text x="849" y="443">Project</text>
+        <text x="989" y="443">HashAgg</text>
+        <text x="1129" y="443">PartOutput</text>
+      </g>
+      <g font-size="11.5" fill="#35617d">
+        <text x="573" y="465">pg 客户分组</text>
+        <text x="711" y="465">探测订单表</text>
+        <text x="849" y="465">算分组哈希</text>
+        <text x="989" y="465">PARTIAL 计数</text>
+        <text x="1129" y="465">HASH 输出</text>
+      </g>
+      <g font-size="11.5" font-weight="600" fill="#256d85">
+        <text x="573" y="486">输出 3 行</text>
+        <text x="711" y="486">输出 32 行</text>
+        <text x="849" y="486">输出 32 行</text>
+        <text x="989" y="486">输出 2 行</text>
+        <text x="1129" y="486">→ Frag 2</text>
+      </g>
+    </g>
+
+    <!-- Footer provenance -->
+    <text x="48" y="582" font-size="13.5" fill="#56768c">数据口径：执行计划结构对照 work/05/evidence/plan.txt（默认 AUTOMATIC）；Task 数、Driver 均值与实测行数对照 work/03/evidence/plan-analyze-default.txt。</text>
+  </g>
+</svg>
