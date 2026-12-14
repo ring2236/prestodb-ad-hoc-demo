@@ -25,7 +25,7 @@ case "${1:-query}" in
     compare)
         for strategy in BROADCAST PARTITIONED; do
             printf '\n=== %s ===\n' "$strategy"
-            run_sql "SET SESSION join_distribution_type = $strategy;
+            run_sql "SET SESSION join_distribution_type = '$strategy';
 $query
 EXPLAIN ANALYZE $query"
         done

@@ -1,0 +1,3 @@
+核对通过。单表核算与跨源结果一致。
+enterprise	21
+retail	11
