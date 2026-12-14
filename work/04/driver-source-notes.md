@@ -1,30 +1,52 @@
 # 04 · PrestoDB 0.298.1 Worker 执行与 Driver 源码核对笔记
 
-本笔记按小组固定版本 **PrestoDB 0.298.1** 逐行核对 Worker 侧执行核心源码，用于支撑 [逐页内容和讲稿](slides.md) 中的术语口径、代码摘录与行号溯源，并列出收到 03 的真实执行计划后需要对齐的占位项。
+本笔记按小组固定版本 **PrestoDB 0.298.1** 逐行核对 Worker 侧执行与本地计划编译源码，对照 05 发布的默认分布式计划（`work/05/evidence/plan.txt`）及 03 标注的默认计划执行统计（`work/03/plan-annotation.md`、`work/03/evidence/plan-analyze-default.txt`），直接回应 03 在交接说明中提出的源码核对项。
 
-## 1. 核对的同版本源码路径
+## 1. 核对的同版本源码路径（PrestoDB `0.298.1`）
 
-> **路径勘误提示（供 01 同步参考）**：`README.md` 第 18 行指向的 `presto-main/.../Driver.java` 在 `0.298.1` 标签下返回 404；该版本中核心执行类已迁移至 `presto-main-base` 模块。下文全部使用 `0.298.1` 实测可达的原始路径。
+> **路径勘误提示（供 01 同步参考）**：`README.md` 第 18 行指向的 `presto-main/.../Driver.java` 在 `0.298.1` 标签下返回 404；该版本核心执行类位于 `presto-main-base` 模块。
 
 | 类 | PrestoDB `0.298.1` 源码路径 | 核对要点 |
 | --- | --- | --- |
-| `Driver` | [`presto-main-base/.../operator/Driver.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/operator/Driver.java)（869 行） | 算子链维护（`L77-L81`、`L138`）、Split 注入（`L233-L308`）、时间片调度 `processFor`（`L310-L345`）、上下游交接 `Page` 循环（`L436-L474`）、完成回收（`L477-L508`）、非阻塞让出线程（`L511-L534`） |
-| `Operator` | [`presto-main-base/.../operator/Operator.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/operator/Operator.java)（102 行） | 算子统一契约：`isBlocked()`（`L32`）、`needsInput()`（`L40`）、`addInput(Page)`（`L46`）、`getOutput()`（`L52`）、`finish()`（`L86`）、`isFinished()`（`L92`） |
-| `Page` | [`presto-common/.../common/Page.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-common/src/main/java/com/facebook/presto/common/Page.java)（498 行） | 列式批次结构：`Block[] blocks` 每列一个块（`L59`）、`positionCount` 批次行数（`L60`）、`getChannelCount()`（`L99`）、`getPositionCount()`（`L107`） |
-| 官方执行模型文档 | [`presto-docs/.../overview/concepts.rst`](https://github.com/prestodb/presto/blob/0.298.1/presto-docs/src/main/sphinx/overview/concepts.rst) | Stage（仅用于 Coordinator 建模，不直接在 Worker 运行）、Task（Stage 在 Worker 上的执行实例）、Driver（Task 内并行算子链，最小并发单元）、Operator（消费/变换/产出数据） |
+| `Driver` | [`presto-main-base/.../operator/Driver.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/operator/Driver.java)（869 行） | 算子链维护（`L77-L81`、`L138`）、Split 注入（`L233-L308`）、时间片调度 `processFor`（`L310-L345`）、上下游交接 `Page` 循环（`L436-L474`）、算子回收（`L477-L508`）、非阻塞让出线程（`L511-L534`） |
+| `Operator` | [`presto-main-base/.../operator/Operator.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/operator/Operator.java)（102 行） | 算子契约：`isBlocked()`（`L32`）、`needsInput()`（`L40`）、`addInput(Page)`（`L46`）、`getOutput()`（`L52`）、`finish()`（`L86`）、`isFinished()`（`L92`） |
+| `Page` | [`presto-common/.../common/Page.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-common/src/main/java/com/facebook/presto/common/Page.java)（498 行） | 列式批次结构：`Block[] blocks`（`L59`）、`positionCount`（`L60`）、`getChannelCount()`（`L99`）、`getPositionCount()`（`L107`） |
+| `LocalExecutionPlanner` | [`presto-main-base/.../sql/planner/LocalExecutionPlanner.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/sql/planner/LocalExecutionPlanner.java) | `createLocalExchange`（`L3287-L3359`）：`LocalExchange` 切分 Pipeline（`LocalExchangeSinkOperatorFactory` `L3339` / `LocalExchangeSourceOperatorFactory` `L3358`）并按 `getTaskConcurrency(session)`（`L3299`）决定并发 Driver 数；`HashBuilderOperatorFactory`（`L2525`）、`FilterAndProjectOperatorFactory`（`L1661`）、`ScanFilterAndProjectOperatorFactory`（`L1636`）、`HashAggregationOperatorFactory`（`L3613`） |
+| `TaskManagerConfig` | [`presto-main-base/.../execution/TaskManagerConfig.java`](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/execution/TaskManagerConfig.java) | `task.concurrency` 默认值为 `16`（`L79`、`L479-L485`） |
+| 官方执行模型文档 | [`presto-docs/.../overview/concepts.rst`](https://github.com/prestodb/presto/blob/0.298.1/presto-docs/src/main/sphinx/overview/concepts.rst) | Stage（仅在 Coordinator 建模调度）、Task（Worker 执行实例）、Driver（最小并发执行单元）、Operator（算子） |
 
-同时已核对 `0.298.1` 中与本组 [订单统计 SQL](../../demo/orders-by-group.sql) 相关的常见 Operator 类均存在：
+## 2. 回应 03 交接核对：默认计划 Fragment 3 的真实 Pipeline 与 Driver 数量
 
-- `com.facebook.presto.operator.ScanFilterAndProjectOperator`（表扫描 + 过滤 + 投影融合算子）
-- `com.facebook.presto.operator.LookupJoinOperator`（Hash Join 探测侧算子）
-- `com.facebook.presto.operator.HashBuilderOperator`（Hash Join 构表侧算子）
-- `com.facebook.presto.operator.HashAggregationOperator`（哈希聚合算子）
-- `com.facebook.presto.operator.ExchangeOperator`（从上游 Stage 拉取远程数据页）
-- `com.facebook.presto.operator.repartition.PartitionedOutputOperator` / `com.facebook.presto.operator.TaskOutputOperator`（将输出页写入 Task 输出缓冲）
+05 的正式默认计划（`work/05/evidence/plan.txt`）与 03 的分布式计划（`work/03/evidence/plan-distributed.txt`）在 Fragment 划分、分布策略和算子结构上完全一致。在默认 `join_distribution_type = AUTOMATIC` 下，因 PostgreSQL 无统计信息，优化器翻转了 Join 两侧：
 
-## 2. `Driver.processInternal` 核心交接代码（0.298.1，`L436–L474`）
+- **Fragment 4 `[tpch:orders:15000]`（2 个 Task）**：`ScanFilterProject` 扫描 `tpch.tiny.orders`（15,000 行，单 Task 约 7,500 行），过滤 `orderdate >= DATE '1995-01-01'`（过滤率 45.77%）后输出 **8,134 行（142.98 kB）** 的 `[custkey, $hashvalue]`，以 `BROADCAST` 发往 Fragment 3。
+- **Fragment 3 `[SOURCE]`（1 个 Task）**：因 `pg.public.customer_groups` 仅产生 1 个 Split，Coordinator 仅在 1 台 Worker 上启动 1 个 Task。
 
-下面是 `Driver.java` 第 436–474 行原文（仅省略与本组查询无关的 3 行 `FragmentResultCache` 分支判断 `L451-L454`，PPT 展示时以 `// ...` 注明省略）：
+### 核对结论 1：Fragment 3 编译为 **3 条 Pipeline**（非 2 条）
+
+03 推测 build 侧是一条 `RemoteSource → LocalExchange → HashBuilder` 流水线。核对 `LocalExecutionPlanner.createLocalExchange`（`L3287–L3359`）确认：**`LocalExchange` 是 Pipeline 边界（pipeline breaker）**：
+
+- `L3339–L3351`：给上游 `RemoteSource[4]` 末尾挂接 `LocalExchangeSinkOperatorFactory`，并通过 `context.addDriverFactory(...)` 封装为独立的一条 Pipeline；
+- `L3358`：下游以 `LocalExchangeSourceOperatorFactory` 作为起点，继续拼接 `HashBuilderOperatorFactory`（`L2525`），构成第二条 Pipeline。
+
+因此，Fragment 3 在单个 Task 内实际包含 **3 条 Pipeline（3 组 `DriverFactory`）**：
+
+| Pipeline | 算子链（PrestoDB `0.298.1` Operator 类） | 对应计划节点 | Driver 数 | 实测行数（`work/03/evidence/plan-analyze-default.txt`） |
+| --- | --- | --- | ---: | --- |
+| **Pipeline 1（Build 接收与本地分发）** | `ExchangeOperator` → `LocalExchangeSinkOperator` | `RemoteSource[4]` → `LocalExchange[HASH][$hashvalue_14]`（写端） | 16 | 输入/输出 `8,134` 行（`142.98 kB`），每 Driver 均值 `508.38` 行 |
+| **Pipeline 2（并发构建哈希表）** | `LocalExchangeSourceOperator` → `HashBuilderOperator` | `LocalExchange[HASH]`（读端）→ `InnerJoin` Build 侧 | 16 | 输入 `8,134` 行（`142.98 kB`），每 Driver 均值 `508.38` 行，构建分区共享 `LookupSource` |
+| **Pipeline 3（探测、投影、局部聚合与输出）** | `ScanFilterAndProjectOperator` → `LookupJoinOperator` → `FilterAndProjectOperator` → `HashAggregationOperator` → `PartitionedOutputOperator` | `ScanProject (pg)` → `InnerJoin` Probe 侧 → `Project ($hashvalue_17)` → `Aggregate(PARTIAL)` → `HASH [customer_group]` 输出 | 1 | `ScanProject` 读 `3` 行 → `InnerJoin` 输出 `32` 行（`165 B`）→ `Project` 仍 `32` 行（`724 B`）→ `Aggregate(PARTIAL)` 输出 `2` 行（`62 B`） |
+
+### 核对结论 2：为何 Build 侧是 16 个 Driver（`avg. 508.38 rows`）？
+
+- 核对 `TaskManagerConfig.java`（`L79`、`L479-L485`）：仓库 `demo/worker.properties` 未覆写 `task.concurrency`，因此采用默认值 **`16`**。
+- 核对 `LocalExecutionPlanner.java`（`L3299`、`L3356`）：`LocalExchange[HASH]` 调用 `getTaskConcurrency(session)` 将本地交换分区数与下游并发 Driver 数均设为 `16`（`verify(driverInstanceCount == localExchangeFactory.getBufferCount())`）。
+- 验证算术：`8,134 / 16 = 508.375`，四舍五入与 `EXPLAIN ANALYZE` 报告的 `avg.: 508.38 rows` 完全吻合。
+- Probe 侧 `ScanProject` 仅领到 PostgreSQL 的 1 个 Split，故只启动 **1 个 Probe Driver**（`avg.: 3.00 rows` → `avg.: 32.00 rows` → `Output: 2 rows`）。
+
+## 3. `Driver.processInternal` 核心交接代码（0.298.1，`L436–L474`）
+
+下面是 `Driver.java` 第 436–474 行原文（省略与本查询无关的 3 行 `FragmentResultCache` 分支 `L451–L454`）：
 
 ```java
 // Driver.java (PrestoDB 0.298.1, L436-L474)
@@ -43,7 +65,7 @@ for (int i = 0; i < activeOperators.size() - 1 && !driverContext.isDone(); i++) 
         Page page = current.getOutput();
         current.getOperatorContext().recordGetOutput(operationTimer, page);
 
-        // (L451-L454: 可选 FragmentResultCache 缓存记录，此处省略)
+        // (L451-L454: FragmentResultCache 缓存记录，此处省略)
 
         // if we got an output page, add it to the next operator
         if (page != null && page.getPositionCount() != 0) {
@@ -66,34 +88,17 @@ for (int i = 0; i < activeOperators.size() - 1 && !driverContext.isDone(); i++) 
 }
 ```
 
-### 逐行讲解要点（供 04-03 页讲稿使用）
+### 逐行机制要点
 
-1. **`L436–L438`（相邻配对遍历）**：按 `activeOperators` 列表顺序，每次取出相邻的一对算子 `current`（上一站）和 `next`（下一站）。构造方法 `L138` 保证一条 Driver 至少有两个算子（输入端与输出端）。
-2. **`L441–L443`（跳过阻塞算子）**：调用 `getBlockedFuture(current)`（定义见 `L670-L690`，依次检查内存回收、`operator.isBlocked()`、内存等待）。若上一站正被阻塞（如等待远端数据或等待 Join 哈希表建完），跳过这一对，不原地死等。
-3. **`L446`（交接前提三联检）**：只有当「上一站还没结束」且「下一站没被阻塞」且「下一站 `next.needsInput()` 为真（吃得下新一批数据）」时，才推进一次数据交接。这天然形成了**背压（backpressure）**：下游来不及消化时，上游不会被盲目催产出。
-4. **`L448–L449`（取出一页并记账）**：调用 `current.getOutput()` 拿到一个列式 `Page`（可能为 `null`，表示这一轮还没凑够输出），随后 `recordGetOutput(...)` 把该算子的输出行数、字节数和耗时记入 `OperatorContext`——这正是 05 号演示 `EXPLAIN ANALYZE` 里每个算子统计数字的来源。
-5. **`L457–L461`（非空页递给下一站）**：确认 `page != null && page.getPositionCount() != 0` 后，调用 `next.addInput(page)` 完成交接，并 `recordAddInput(...)` 记账，同时标记 `movedPage = true`。
-6. **`L469–L473`（结束信号向下游传播）**：一旦上一站 `current.isFinished()`，立即调用 `next.finish()` 通知下一站「后面不会再有新数据页了」。例如聚合算子收到 `finish()` 后才会把汇总好的分组计数刷出。
+1. **`L436–L438`（相邻算子配对）**：按 `activeOperators` 列表顺序遍历每对相邻算子 `(current, next)`；构造方法 `L138` 约束每条 Driver 至少包含两个算子。
+2. **`L441–L443`（非阻塞跳过）**：`getBlockedFuture(current)`（`L670–L690`）检查内存回收、`operator.isBlocked()` 与内存等待 Future。例如 Pipeline 3 的 `LookupJoinOperator` 在 Pipeline 2 的 16 个 `HashBuilderOperator` 尚未完成建表前处于阻塞状态，Driver 不会忙等。
+3. **`L446`（背压判断）**：仅当 `!current.isFinished()`、下游未阻塞且 `next.needsInput() == true` 时才从上游拉取 `Page`，下游满载时自动抑制上游产出。
+4. **`L448–L461`（按页交接与统计采样）**：`current.getOutput()` 返回列式 `Page`（允许为 `null`），非空且 `page.getPositionCount() != 0` 时调用 `next.addInput(page)` 交付下游并置 `movedPage = true`。`recordGetOutput` 与 `recordAddInput` 将每个算子的处理行数、字节数与 CPU/Scheduled 耗时累计到 `OperatorContext`，直接构成 `EXPLAIN ANALYZE` 中各算子的运行统计。
+5. **`L469–L473`（结束传播）**：上游 `isFinished()` 后调用 `next.finish()`，通知下游输入已耗尽。对 Pipeline 3 中的 `HashAggregationOperator` 而言，收到 `finish()` 后才刷出 2 行局部聚合结果（`enterprise` 与 `retail`）。
 
-## 3. 调度节奏与非阻塞机制补充（0.298.1）
+## 4. 时间片调度、算子回收与列式 `Page`（0.298.1）
 
-- **时间片推进（`L310–L345` `processFor(Duration duration)`）**：Worker 线程并非把一条 Driver 一口气跑完，而是给它分配一个时间片（`maxRuntime`），在 `do { ... } while (System.nanoTime() - start < maxRuntime && !isFinishedInternal())` 中反复调用 `processInternal`。时间片到点或遇阻塞就交还线程，避免大查询长期霸占 Worker 线程。
-- **已完成算子前向清理（`L477–L508`）**：每次循环后从后往前检查 `activeOperators`，若某算子已完成，则关闭并移除它及它之前的所有上游算子，并对新的队首算子调用 `finish()`，及时释放内存。
-- **非阻塞让出线程（`L511–L534`）**：如果整轮循环 `movedPage == false`（没有任何一页数据流动），Driver 收集所有阻塞算子的 `ListenableFuture`，用 `firstFinishedFuture` 合成一个唤醒信号返回给调度器并记录阻塞时间；在任意一个算子就绪前，不占用 CPU 线程。
-
-## 4. `Page` 的列式组织（0.298.1，`Page.java`）
-
-- `Page` 是一张「迷你临时表」：内部维护 `Block[] blocks`（`L59`）和 `int positionCount`（`L60`）。
-- 每一列对应一个 `Block`（`getChannelCount()` 返回列数，`L99`），每个 `Block` 内紧凑存放同类型的 `positionCount` 个值（`getPositionCount()` 返回行数，`L107`）。
-- 对本组订单查询来说，上游扫描过滤后传给 `LookupJoinOperator` 的每个 `Page` 只需要携带有效列（如 `custkey`），一次按批搬运而不是一行一行调用虚函数，减少调用开销并更利于 CPU 缓存。
-
-## 5. 待 03 / 05 交付后的对齐清单
-
-当前本段按 `agent.md` 并行推进，示意图与讲稿中的计划片段编号和算子具体名称已标注「示意 / 待对齐」。待 05 发布真实 `EXPLAIN (TYPE DISTRIBUTED)` 与 `EXPLAIN ANALYZE` 输出、03 标注完主计划片段后，04 只需核对并回填以下四项：
-
-| 对齐项 | 当前示意写法 | 依赖来源 | 回填位置 |
-| --- | --- | --- | --- |
-| 选中的 Fragment 编号 | 「03 标出的订单探测与聚合 Fragment（编号待 03 填入）」 | 03 的计划标注（基于 05 的 `plan` 输出） | `slides.md`（04-01/04-02）、两张 SVG 标题副标 |
-| 该 Fragment 内的实际算子顺序 | `ScanFilterAndProjectOperator` → `LookupJoinOperator` → `HashAggregationOperator` → `PartitionedOutputOperator`（或部分聚合在独立 Fragment 时调整终点算子） | 05 的 `EXPLAIN (TYPE DISTRIBUTED)` 与 `EXPLAIN ANALYZE` | `operator-pipeline.svg`、`slides.md`（04-02） |
-| Build 侧客户分组如何进入同 Task | `ExchangeOperator` → `HashBuilderOperator`（视默认策略为 BROADCAST 或 PARTITIONED） | 05 的默认 `plan` 输出 | `operator-pipeline.svg`、`slides.md`（04-02） |
-| 算子级实测计数衔接语 | 暂引用 01 预跑口径（零售 11 单、企业 21 单）作预期说明，实测行数/页数留给 05 现场展示 | 05 的 `EXPLAIN ANALYZE` 证据路径 | `slides.md`（04-03） |
+- **时间片推进（`Driver.java` `L310–L345`）**：`processFor(Duration duration)` 在单个时间片 `maxRuntime` 内循环执行 `processInternal`，时间片用尽、Driver 结束或返回未完成 Future 即释放 Worker 线程。
+- **已完成算子回收（`Driver.java` `L477–L508`）**：每轮末尾逆序扫描 `activeOperators`，关闭并移除已完成算子及其全部上游，对新队首算子调用 `finish()` 加速释放内存。
+- **非阻塞让出（`Driver.java` `L511–L534`）**：若整轮 `movedPage == false`，汇总所有阻塞算子的 Future 并通过 `firstFinishedFuture` 返回给 `TaskExecutor`，同时记录阻塞时间，避免空转占核。
+- **列式 `Page`（`Page.java` `L59–L110`）**：`Page` 由 `Block[] blocks`（每列一个连续块）和 `positionCount`（批内行数）构成；本查询 `Output encoding: COLUMNAR`，Fragment 3 Probe 侧 `ScanProject` 产出的页仅含 `custkey_0`、`customer_group` 与预计算哈希列 `$hashvalue_13`。

@@ -1,7 +1,7 @@
 # 04 · Worker 执行与 Driver 源码
 
-- **状态** 待依赖（已完成 0.298.1 源码核对、两张示意图和三页逐页素材，待 03 标注真实 Fragment 编号与算子名后回填对齐）。
-- **本次变化** 逐行核对 PrestoDB `0.298.1` 的 `Driver.java`、`Operator.java` 和 `Page.java`，绘制 Worker 执行层级图与单条 Driver 算子流水线图，补齐 18:00–26:00 的三页正文、口语版和讲稿（`04-01` 至 `04-03`），并列出待 03/05 对齐的占位清单。
-- **交付物路径** [逐页内容和讲稿](slides.md) · [执行层级示意图](worker-execution-hierarchy.svg) · [算子流水线示意图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)。
-- **验证或待验证** 已核对 PrestoDB `0.298.1` 官方 GitHub 源码文件、精确行号（`Driver.java` `L310–L345`、`L436–L474`、`L477–L534`，`Operator.java`、`Page.java`）及 6 个相关 Operator 类名存在性，并渲染检查了两张 SVG 排版无遮挡。额外发现 `README.md` 中 `Driver.java` 链接使用了旧模块路径 `presto-main`（在 `0.298.1` 为 404，实际位于 `presto-main-base`），已在本段交付物中采用可达路径并提示 01 评估同步。本段尚未填入真实 Fragment 编号及实测计划中的精确算子顺序，待 05 发布实测计划、03 完成计划标注后补齐复核。
-- **交给谁／需要谁** 请 01 先行评审合入本段并行素材（并可视情况同步修正 `README.md` 中的 `Driver.java` 链接）；需要 05 发布真实 `EXPLAIN (TYPE DISTRIBUTED)` 与 `EXPLAIN ANALYZE` 输出、03 标出供 04 接续的 Fragment 编号与算子列表，届时 04 按 [对齐清单](driver-source-notes.md#5-待-03--05-交付后的对齐清单) 回填；终稿合成后交 02 复核口语表述、06 核对数据与图示。
+- **状态** 待校对（已完成与 03/05 真实默认计划对齐、源码核对 03 提出的两项推测、更新两张 SVG 图与三页逐页素材，待 01 合入及终稿跨段复核）。
+- **本次变化** 对照 05 的 `work/05/evidence/plan.txt` 与 03 的 `work/03/plan-annotation.md`、`work/03/evidence/plan-analyze-default.txt`，将本段由占位示意更新为真实默认计划（`AUTOMATIC`）的 **Fragment 4（2 Tasks）与 Fragment 3（1 Task）**。补充核对 PrestoDB `0.298.1` 的 `LocalExecutionPlanner.java`（`L3287–L3359`）与 `TaskManagerConfig.java`（`L79`），确认：① `LocalExchange` 为 Pipeline 边界，Fragment 3 实际编译为 **3 条 Pipeline**（非 2 条）；② 默认 `task.concurrency = 16` 解释了 Build 侧 `16` 个并发 Driver（`8,134 / 16 = 508.375 ≈ 508.38` 行/Driver）；Probe 侧因 PostgreSQL 仅 1 个 Split 为 1 个 Driver（`3 → 32 → 32 → 2` 行）。同步重绘两张 SVG 并重写三页正文与讲稿，移除所有待补占位。
+- **交付物路径** [逐页内容和讲稿](slides.md) · [Worker 执行层级对照图](worker-execution-hierarchy.svg) · [Fragment 3 算子流水线图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)。
+- **验证或待验证** 已核对：05 的 `work/05/evidence/plan.txt` 与 03 的 `work/03/evidence/plan-distributed.txt` 计划结构完全一致；`Driver.java`（`L310–L534`）、`Operator.java`、`Page.java`、`LocalExecutionPlanner.java`（`L2525`、`L3287–L3359`）、`TaskManagerConfig.java`（`L79`、`L479–L485`）均在 PrestoDB `0.298.1` 标签逐行验证；两张 SVG 经全宽渲染确认无截断或重叠。沿用提示：`README.md` 第 18 行中 `Driver.java` 链接使用了旧模块路径 `presto-main`（在 `0.298.1` 返回 404，实际在 `presto-main-base`），供 01 评估同步。待验证：01 合入 PR #4/#5/#6 后复核全组交叉引用及终稿数字一致性。
+- **交给谁／需要谁** 请 03 确认本段对 `work/03/plan-annotation.md#给-04` 两项源码核对的结论（3 条 Pipeline 与 `task.concurrency = 16`）；请 01 评审合入并同步 `agent.md`；终稿合成后交 02 复核术语/口语解释、06 复核全文数字与图示。
