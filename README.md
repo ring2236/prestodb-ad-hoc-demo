@@ -15,7 +15,7 @@
 | 26–34 | 演示两边读表、结果核对和 EXPLAIN ANALYZE。 | 先自己数一遍三位客户的订单，把同组加起来，再看引擎给出的总数是否对得上。 |
 | 34–40 | 比较 BROADCAST 与 PARTITIONED，观察 Join 输入的交换量、内存和耗时。 | 一种办法是把客户名单复制给每位查账同学。另一种办法是按客户编号把名单和订单一起分派，让属于同一客户的记录在同一处碰头。 |
 
-第 3、4、6 段共用同一条 SQL，交接时指向上一个人刚讲完的计划节点。PPT 每个技术主题配一句表中这种口语说明，图和数值用本组运行后的输出。源码只截取 Driver 中上下游算子交接 Page 的几行，并解释每一行在做什么。 [EXPLAIN](https://prestodb.io/docs/0.298.1/sql/explain.html) · [Driver 源码](https://github.com/prestodb/presto/blob/0.298.1/presto-main/src/main/java/com/facebook/presto/operator/Driver.java) · [Join 策略](https://prestodb.io/docs/0.298.1/admin/properties.html#join-distribution-type)
+第 3、4、6 段共用同一条 SQL，交接时指向上一个人刚讲完的计划节点。PPT 每个技术主题配一句表中这种口语说明，图和数值用本组运行后的输出。源码只截取 Driver 中上下游算子交接 Page 的几行，并解释每一行在做什么。 [EXPLAIN](https://prestodb.io/docs/0.298.1/sql/explain.html) · [Driver 源码](https://github.com/prestodb/presto/blob/0.298.1/presto-main-base/src/main/java/com/facebook/presto/operator/Driver.java) · [Join 策略](https://prestodb.io/docs/0.298.1/admin/properties.html#join-distribution-type)
 
 ## 六人分工与 Agent 协作
 
