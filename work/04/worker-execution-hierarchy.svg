@@ -65,7 +65,7 @@
     <rect x="502" y="122" width="76" height="28" rx="7" fill="#35617d"/>
     <text x="540" y="141" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">Stage 3</text>
     <text x="592" y="141" font-size="16" font-weight="700">Fragment 3 [SOURCE] · 03 交接的核心执行片段</text>
-    <text x="502" y="167" font-size="13" fill="#35617d">PostgreSQL 客户表仅 1 个 Split → 仅实例化 1 个 Task，但内部仍拆出 3 条 Pipeline 与多条并发 Driver</text>
+    <text x="502" y="167" font-size="13" fill="#35617d">PostgreSQL 客户表仅 1 个 Split → 仅实例化 1 个 Task，包含两路 Join 输入、3 条 Pipeline 与多个 Driver 实例</text>
 
     <!-- Single Task Container -->
     <rect x="488" y="192" width="726" height="340" rx="14" fill="#f5f8fb" stroke="#81aec8" stroke-width="1.4"/>
@@ -88,9 +88,9 @@
     <rect x="876" y="242" width="324" height="98" rx="11" fill="#deeff9" stroke="#256d85" stroke-width="1.5"/>
     <rect x="888" y="252" width="144" height="24" rx="6" fill="#256d85"/>
     <text x="960" y="269" font-size="12.5" font-weight="700" fill="#fff" text-anchor="middle">Pipeline 2 · 16 Drivers</text>
-    <text x="1042" y="269" font-size="13" font-weight="700">并发构建哈希表</text>
+    <text x="1042" y="269" font-size="13" font-weight="700">构建哈希表</text>
     <text x="888" y="298" font-size="12.5" font-family="Menlo, Monaco, Consolas, monospace" fill="#16354a">LocalExchangeSrc → HashBuilder</text>
-    <text x="888" y="324" font-size="12.5" fill="#35617d">均值 508.38 行/Driver，共建订单哈希表</text>
+    <text x="888" y="324" font-size="12.5" fill="#35617d">均值约 508.38 行/实例，共建订单哈希表</text>
 
     <!-- Arrow P2 -> LookupJoin in P3 -->
     <path d="M1038 340 V356 H710 V366" stroke="#256d85" stroke-width="1.8" stroke-dasharray="5 3" fill="none" marker-end="url(#arrow-teal)"/>
