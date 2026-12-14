@@ -1,0 +1,72 @@
+"Fragment 0 [SINGLE]
+    Output layout: [customer_group, count]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Output[PlanNodeId 15][customer_group, order_count] => [customer_group:varchar(20), count:bigint]
+            order_count := count (1:53)
+        - RemoteMerge[1] Optional[OrderingScheme {orderBy='[Ordering {variable='customer_group', sortOrder='ASC_NULLS_LAST'}]', orderings='{customer_group=ASC_NULLS_LAST}'}] => [customer_group:varchar(20), count:bigint]
+
+Fragment 1 [ROUND_ROBIN]
+    Output layout: [customer_group, count]
+    Output partitioning: SINGLE []
+    Output ordering: Optional[OrderingScheme {orderBy='[Ordering {variable='customer_group', sortOrder='ASC_NULLS_LAST'}]', orderings='{customer_group=ASC_NULLS_LAST}'}]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - LocalMerge[PlanNodeId 768][customer_group ASC_NULLS_LAST] => [customer_group:varchar(20), count:bigint]
+        - PartialSort[PlanNodeId 702][customer_group ASC_NULLS_LAST] => [customer_group:varchar(20), count:bigint]
+            - RemoteSource[2]  => [customer_group:varchar(20), count:bigint]
+
+Fragment 2 [HASH]
+    Output layout: [customer_group, count]
+    Output partitioning: ROUND_ROBIN []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Project[PlanNodeId 906][projectLocality = LOCAL] => [customer_group:varchar(20), count:bigint]
+        - Aggregate(FINAL)[customer_group][$hashvalue][PlanNodeId 8] => [customer_group:varchar(20), $hashvalue:bigint, count:bigint]
+                count := ""presto.default.count""((count_11)) (1:53)
+            - LocalExchange[PlanNodeId 790][HASH][$hashvalue] (customer_group) => [customer_group:varchar(20), count_11:bigint, $hashvalue:bigint]
+                - RemoteSource[3]  => [customer_group:varchar(20), count_11:bigint, $hashvalue_12:bigint]
+
+Fragment 3 [HASH]
+    Output layout: [customer_group, count_11, $hashvalue_18]
+    Output partitioning: HASH [customer_group][$hashvalue_18]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Aggregate(PARTIAL)[customer_group][$hashvalue_18][PlanNodeId 794] => [customer_group:varchar(20), $hashvalue_18:bigint, count_11:bigint]
+            count_11 := ""presto.default.count""(*) (1:53)
+        - Project[PlanNodeId 905][projectLocality = LOCAL] => [customer_group:varchar(20), $hashvalue_18:bigint]
+                $hashvalue_18 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(customer_group), BIGINT'0')) (5:10)
+            - InnerJoin[PlanNodeId 4][(""custkey"" = ""custkey_0"")][$hashvalue_13, $hashvalue_15] => [customer_group:varchar(20)]
+                    Distribution: PARTITIONED
+                - RemoteSource[4]  => [custkey:bigint, $hashvalue_13:bigint]
+                - LocalExchange[PlanNodeId 766][HASH][$hashvalue_15] (custkey_0) => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_15:bigint]
+                        Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: ?}
+                    - RemoteSource[5]  => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_16:bigint]
+
+Fragment 4 [tpch:orders:15000]
+    Output layout: [custkey, $hashvalue_14]
+    Output partitioning: HASH [custkey][$hashvalue_14]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - ScanFilterProject[PlanNodeId 0,696,364][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf0.01', layout='Optional[orders:sf0.01]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1995-01-01'), projectLocality = LOCAL] => [custkey:bigint, $hashvalue_14:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: 15,000 (263.67kB), cpu: 210,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: 8,164 (143.51kB), cpu: 420,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: 8,164 (143.51kB), cpu: 566,956.34, memory: 0.00, network: 0.00}
+            $hashvalue_14 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey), BIGINT'0')) (2:6)
+            custkey := tpch:custkey (2:6)
+            orderdate := tpch:orderdate (2:6)
+            tpch:orderstatus
+                :: [[""F""], [""O""], [""P""]]
+
+Fragment 5 [SOURCE]
+    Output layout: [custkey_0, customer_group, $hashvalue_17]
+    Output partitioning: HASH [custkey_0][$hashvalue_17]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - ScanProject[PlanNodeId 1,904][table = TableHandle {connectorId='pg', connectorHandle='pg:public.customer_groups:demo:public:customer_groups', layout='Optional[{domains=ALL, additionalPredicate={}}]'}, grouped = false, projectLocality = LOCAL] => [custkey_0:bigint, customer_group:varchar(20), $hashvalue_17:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+            $hashvalue_17 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(custkey_0), BIGINT'0')) (3:6)
+            LAYOUT: {domains=ALL, additionalPredicate={}}
+            custkey_0 := JdbcColumnHandle{connectorId=pg, columnName=custkey, jdbcTypeHandle=JdbcTypeHandle{jdbcType=-5, jdbcTypeName=int8, columnSize=19, decimalDigits=0}, columnType=bigint, nullable=false, comment=Optional.empty} (3:6)
+            customer_group := JdbcColumnHandle{connectorId=pg, columnName=customer_group, jdbcTypeHandle=JdbcTypeHandle{jdbcType=12, jdbcTypeName=varchar, columnSize=20, decimalDigits=0}, columnType=varchar(20), nullable=false, comment=Optional.empty} (3:6)
+
+"
