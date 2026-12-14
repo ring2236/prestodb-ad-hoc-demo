@@ -45,8 +45,11 @@ Join 之后的部分三种设置都一样：部分聚合 → HASH(customer_group
 
 ## 给 04
 
-- 建议讲 Fragment 3。它只有 1 个 Task，但有两路输入、Join 和部分聚合，讲 Driver 和 Operator 之间怎么传 Page 比较合适。如果还想讲一个 Stage 里有多个 Task，可以拿 Fragment 4 举例（2 个 Task，每个约 7,500 行）。
-- 下面是我的推测，需要 04 对照源码确认：Fragment 3 应该有两条流水线，build 侧大概是 `RemoteSource → LocalExchange → HashBuilder`，probe 侧大概是 `ScanProject → LookupJoin → Project → 部分 HashAggregation → PartitionedOutput`。ANALYZE 里 build 输入是「avg. 508.38 rows」，乘 16 约等于 8,134，可能是 16 个 build Driver，具体要看 `task.concurrency` 之类的配置或源码。
+- 建议讲 Fragment 3。它只有 1 个 Task，但有两路 Join 输入、InnerJoin 和部分聚合，讲 Driver 和 Operator 之间怎么传 Page 比较合适。如果还想讲一个 Stage 里有多个 Task，可以拿 Fragment 4 举例（2 个 Task，每个约 7,500 行）。
+- 按 04 核对 PrestoDB 0.298.1 源码后的结论，Fragment 3 是**两路 Join 输入、三条流水线（Pipeline）**，因为 `LocalExchange` 把 build 侧拆成了写端和读端两条独立流水线：
+  1. 接收订单：`RemoteSource[4] → LocalExchangeSink`
+  2. 构建哈希表：`LocalExchangeSource → HashBuilder`（按默认并发度 16 建了 16 个 Build Driver 实例，8,134 ÷ 16 = 508.375，和 ANALYZE 里的 `avg. 508.38 rows` 吻合；这里指 Driver 实例数，不代表同时运行的线程数）
+  3. 匹配与聚合：`ScanProject → LookupJoin → Project → Aggregate(PARTIAL) → PartitionedOutput`
 - 我讲完的最后一句是：「下面请 04 接着讲 Fragment 3。」
 
 ## 给 06
@@ -57,4 +60,4 @@ Join 之后的部分三种设置都一样：部分聚合 → HASH(customer_group
 
 ## 给 05
 
-在我们的集群上，`bash demo/run.sh plan` 输出的就是 03 讲的这份计划。05 发布正式结果后，我会核对 Fragment 划分、`Distribution` 和 `Output partitioning` 这三项，有不一样的地方就更新图。
+已将 03 的 `evidence/plan-distributed.txt` 与 05 发布的 `work/05/evidence/plan.txt` 逐行比对，去除 CSV 引号和每次运行变化的 `PlanNodeId` 后全文一致，Fragment 划分、`Distribution` 和 `Output partitioning` 完全相同，图和标注不需要改。
