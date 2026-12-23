@@ -1,0 +1,1 @@
+{"nodes": [["8eebcdbf6bbc", true, "active", "0.298.1-9e1b45f"], ["c030c2885a79", false, "active", "0.298.1-9e1b45f"], ["c9945604b6c6", false, "active", "0.298.1-9e1b45f"]], "cpu_max": {"coordinator-1": "100000 100000", "worker-1": "100000 100000", "worker-2": "100000 100000"}, "memory_max": {"coordinator-1": "2147483648", "worker-1": "2147483648", "worker-2": "2147483648"}}

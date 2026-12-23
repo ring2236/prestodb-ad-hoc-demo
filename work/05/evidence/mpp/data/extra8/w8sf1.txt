@@ -1,0 +1,44 @@
+20261216_122940_00004_rijfe
+SELECT orderstatus, count(*) AS order_count,
+       sum(CAST(totalprice AS DECIMAL(18,2))) AS amount
+FROM hive.mpp05.orders_sf1
+WHERE orderdate >= DATE '1995-01-01'
+GROUP BY orderstatus
+Fragment 0 [SINGLE]
+    Output layout: [orderstatus, count, sum]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Output[PlanNodeId 9][orderstatus, order_count, amount] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+            order_count := count (1:48)
+            amount := sum (2:8)
+        - RemoteSource[1]  => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+
+Fragment 1 [HASH]
+    Output layout: [orderstatus, count, sum]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Project[PlanNodeId 502][projectLocality = LOCAL] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+        - Aggregate(FINAL)[orderstatus][$hashvalue][PlanNodeId 4] => [orderstatus:varchar(1), $hashvalue:bigint, count:bigint, sum:decimal(38,2)]
+                count := "presto.default.count"((count_13)) (1:48)
+                sum := "presto.default.sum"((sum_14)) (2:8)
+            - LocalExchange[PlanNodeId 436][HASH][$hashvalue] (orderstatus) => [orderstatus:varchar(1), count_13:bigint, sum_14:varbinary, $hashvalue:bigint]
+                - RemoteSource[2]  => [orderstatus:varchar(1), count_13:bigint, sum_14:varbinary, $hashvalue_15:bigint]
+
+Fragment 2 [SOURCE]
+    Output layout: [orderstatus, count_13, sum_14, $hashvalue_16]
+    Output partitioning: HASH [orderstatus][$hashvalue_16]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Aggregate(PARTIAL)[orderstatus][$hashvalue_16][PlanNodeId 440] => [orderstatus:varchar(1), $hashvalue_16:bigint, count_13:bigint, sum_14:varbinary]
+            count_13 := "presto.default.count"(*) (1:48)
+            sum_14 := "presto.default.sum"((expr)) (2:8)
+        - ScanFilterProject[PlanNodeId 0,388,2][table = TableHandle {connectorId='hive', connectorHandle='HiveTableHandle{schemaName=mpp05, tableName=orders_sf1, analyzePartitionValues=Optional.empty}', layout='Optional[mpp05.orders_sf1{domains={orderdate=[ [["1995-01-01", <max>)] ]}}]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1995-01-01'), projectLocality = LOCAL] => [orderstatus:varchar(1), expr:decimal(18,2), $hashvalue_16:bigint]
+                Estimates: {source: CostBasedSourceInfo, rows: 1,500,000 (104.43MB), cpu: 103,500,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: 207,000,000.00, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+                expr := CAST(totalprice AS decimal(18,2)) (3:7)
+                $hashvalue_16 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(orderstatus), BIGINT'0')) (3:7)
+                LAYOUT: mpp05.orders_sf1{domains={orderdate=[ [["1995-01-01", <max>)] ]}}
+                orderdate := orderdate:date:2:REGULAR (3:6)
+                orderstatus := orderstatus:varchar(1):3:REGULAR (3:6)
+                totalprice := totalprice:double:4:REGULAR (3:6)

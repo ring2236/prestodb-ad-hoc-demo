@@ -1,0 +1,29 @@
+x-common: &common
+  image: prestodb/presto:0.298.1
+  pull_policy: never
+  cpus: 1.0
+  mem_limit: 2g
+  cpu_shares: 512
+  logging:
+    options:
+      max-size: 10m
+      max-file: "2"
+services:
+  coordinator:
+    <<: *common
+    ports:
+      - "127.0.0.1::8080"
+    volumes:
+      - ./config/coordinator.properties:/opt/presto-server/etc/config.properties:ro
+      - ./stage:/tmp/presto-demo
+      - ./warehouse:/mppdata
+      - ./config/catalog:/opt/presto-server/etc/catalog:ro
+      - ./config/jvm.config:/opt/presto-server/etc/jvm.config:ro
+  worker:
+    <<: *common
+    volumes:
+      - ./config/worker.properties:/opt/presto-server/etc/config.properties:ro
+      - ./stage:/tmp/presto-demo
+      - ./warehouse:/mppdata
+      - ./config/catalog:/opt/presto-server/etc/catalog:ro
+      - ./config/jvm.config:/opt/presto-server/etc/jvm.config:ro
