@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 420" width="1180" height="420" role="img">
+<title>PrestoDB 查询调度与数据流</title>
+<desc>客户端提交 SQL，协调节点向两个工作节点下发任务。工作节点通过连接器直接读外部存储，交换中间结果，最终结果经协调节点返回。</desc>
+<defs>
+<marker id="control" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#2858a8"/></marker>
+<marker id="data" viewBox="0 0 10 10" markerWidth="9" markerHeight="9" refX="9" refY="5" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#00796d"/></marker>
+<style>
+text{font-family:"PingFang SC","STHeiti","Microsoft YaHei",sans-serif;text-anchor:middle;fill:#142b46;font-size:24px}
+.title{font-weight:600;font-size:28px}
+.hint{fill:#35516a;font-size:22px}
+.c{stroke:#2858a8;stroke-width:3.3;stroke-dasharray:10 6;fill:none;marker-end:url(#control)}
+.d{stroke:#00796d;stroke-width:3.3;fill:none;marker-end:url(#data)}
+</style>
+</defs>
+<rect width="1180" height="420" fill="#fff"/>
+<rect x="245" y="6" width="615" height="354" rx="16" fill="#f1f5fa" stroke="#c3d2e3" stroke-width="2"/>
+<text x="389" y="48" class="title">PrestoDB 集群</text>
+<rect x="7" y="142" width="127" height="99" rx="12" fill="#fff" stroke="#8799ab" stroke-width="2.5"/>
+<text x="70" y="201" class="title">客户端</text>
+<rect x="269" y="120" width="216" height="144" rx="12" fill="#fff" stroke="#7594c3" stroke-width="2.5"/>
+<text x="377" y="163" class="title">Coordinator</text>
+<text x="377" y="202">查询规划</text><text x="377" y="235">任务调度</text>
+<g fill="#fff" stroke="#7594c3" stroke-width="2.5">
+<rect x="620" y="22" width="215" height="117" rx="12"/>
+<rect x="620" y="220" width="215" height="117" rx="12"/>
+</g>
+<text x="727" y="59" class="title">Worker 1</text>
+<text x="727" y="93">读取与计算</text><text x="727" y="123" class="hint">Connector</text>
+<text x="727" y="257" class="title">Worker 2</text>
+<text x="727" y="291">读取与计算</text><text x="727" y="321" class="hint">Connector</text>
+<g fill="#eef8f5" stroke="#76b3aa" stroke-width="2.5">
+<rect x="960" y="25" width="211" height="113" rx="12"/>
+<rect x="960" y="221" width="211" height="113" rx="12"/>
+</g>
+<text x="1065" y="73" class="title">外部存储 A</text><text x="1065" y="109">对象存储</text>
+<text x="1065" y="269" class="title">外部存储 B</text><text x="1065" y="305">关系数据库</text>
+<path class="c" d="M134 162H266"/><text x="199" y="144" class="hint">提交 SQL</text>
+<path class="d" d="M269 220H137"/><text x="201" y="251" class="hint">取回结果</text>
+<path class="c" d="M485 151H547V73H617"/>
+<path class="c" d="M485 240H526V291H617"/>
+<text x="488" y="94" class="hint">下发任务</text>
+<path class="d" d="M620 243H585V205H488"/>
+<text x="536" y="189" class="hint">结果页</text>
+<path class="d" d="M702 139V217"/><text x="765" y="188" class="hint">交换</text>
+<path class="d" d="M960 88H838"/><text x="899" y="71" class="hint">读取</text>
+<path class="d" d="M960 284H838"/><text x="899" y="267" class="hint">读取</text>
+<path class="c" d="M260 393H350"/><text x="462" y="402">查询请求与调度</text>
+<path class="d" d="M650 393H740"/><text x="839" y="402">数据与结果</text>
+</svg>

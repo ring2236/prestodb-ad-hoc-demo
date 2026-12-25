@@ -1,0 +1,5 @@
+indexed,variant,workers_min,workers_max,median_ms,min_ms,max_ms,probe_seq_scans,probe_seq_rows,probe_idx_scans,probe_idx_entries
+False,plain,1,1,312.1,306.8,406.6,1,1500000,0,0
+False,ranges,4,4,336.67,318.68,350.16,4,6000000,0,0
+True,plain,1,1,309.5,298.43,402.02,1,1500000,0,0
+True,ranges,4,4,321.09,274.85,328.74,0,0,4,1500000
