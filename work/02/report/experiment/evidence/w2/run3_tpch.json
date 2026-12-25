@@ -1,0 +1,612 @@
+{
+  "id": "20261225_091809_00084_76zkk",
+  "sql": "SELECT count(*), sum(orderkey), sum(custkey) FROM tpch.sf1.orders",
+  "rows": [
+    [
+      1500000,
+      4499987250000,
+      112509060862
+    ]
+  ],
+  "clientSeconds": 0.5901869579683989,
+  "workerCpuNsBefore": {
+    "worker1": 71218276083,
+    "worker2": 24306057458
+  },
+  "workerCpuNsAfter": {
+    "worker1": 73428157875,
+    "worker2": 26444054458
+  },
+  "finalStatementStats": {
+    "state": "FINISHED",
+    "waitingForPrerequisites": false,
+    "queued": false,
+    "scheduled": true,
+    "nodes": 2,
+    "totalSplits": 25,
+    "queuedSplits": 0,
+    "runningSplits": 0,
+    "completedSplits": 25,
+    "cpuTimeMillis": 4148,
+    "wallTimeMillis": 4361,
+    "waitingForPrerequisitesTimeMillis": 0,
+    "queuedTimeMillis": 0,
+    "elapsedTimeMillis": 586,
+    "processedRows": 1500000,
+    "processedBytes": 0,
+    "peakMemoryBytes": 0,
+    "peakTotalMemoryBytes": 295128,
+    "peakTaskTotalMemoryBytes": 295128,
+    "spilledBytes": 0,
+    "rootStage": {
+      "stageId": "0",
+      "state": "FINISHED",
+      "done": true,
+      "nodes": 1,
+      "totalSplits": 17,
+      "queuedSplits": 0,
+      "runningSplits": 0,
+      "completedSplits": 17,
+      "cpuTimeMillis": 2,
+      "wallTimeMillis": 2,
+      "processedRows": 8,
+      "processedBytes": 680,
+      "subStages": [
+        {
+          "stageId": "1",
+          "state": "FINISHED",
+          "done": true,
+          "nodes": 2,
+          "totalSplits": 8,
+          "queuedSplits": 0,
+          "runningSplits": 0,
+          "completedSplits": 8,
+          "cpuTimeMillis": 4146,
+          "wallTimeMillis": 4359,
+          "processedRows": 1500000,
+          "processedBytes": 0,
+          "subStages": []
+        }
+      ]
+    },
+    "runtimeStats": {
+      "S1-taskUpdateRoundTripTime": {
+        "name": "S1-taskUpdateRoundTripTime",
+        "unit": "NANO",
+        "sum": 16000000,
+        "count": 4,
+        "max": 6000000,
+        "min": 3000000
+      },
+      "S1-taskStartWaitForEventLoop": {
+        "name": "S1-taskStartWaitForEventLoop",
+        "unit": "NANO",
+        "sum": 30250,
+        "count": 2,
+        "max": 26167,
+        "min": 4083
+      },
+      "checkAccessPermissionsTimeNanosOnCpu": {
+        "name": "checkAccessPermissionsTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 21000,
+        "count": 1,
+        "max": 21000,
+        "min": 21000
+      },
+      "systemAccessControl.checkCanSetUser": {
+        "name": "systemAccessControl.checkCanSetUser",
+        "unit": "NANO",
+        "sum": 1125,
+        "count": 1,
+        "max": 1125,
+        "min": 1125
+      },
+      "S1-endTime": {
+        "name": "S1-endTime",
+        "unit": "NONE",
+        "sum": 3596380580010,
+        "count": 2,
+        "max": 1798190290017,
+        "min": 1798190289993
+      },
+      "getIdentifierNormalizationTimeNanos": {
+        "name": "getIdentifierNormalizationTimeNanos",
+        "unit": "NANO",
+        "sum": 84710,
+        "count": 14,
+        "max": 77667,
+        "min": 250
+      },
+      "S0-schedulerWallTimeNanos": {
+        "name": "S0-schedulerWallTimeNanos",
+        "unit": "NANO",
+        "sum": 90666,
+        "count": 1,
+        "max": 90666,
+        "min": 90666
+      },
+      "getColumnMetadataTimeNanos": {
+        "name": "getColumnMetadataTimeNanos",
+        "unit": "NANO",
+        "sum": 8375,
+        "count": 1,
+        "max": 8375,
+        "min": 8375
+      },
+      "systemAccessControl.checkCanAccessCatalog": {
+        "name": "systemAccessControl.checkCanAccessCatalog",
+        "unit": "NANO",
+        "sum": 333,
+        "count": 1,
+        "max": 333,
+        "min": 333
+      },
+      "systemAccessControl.getRowFilters": {
+        "name": "systemAccessControl.getRowFilters",
+        "unit": "NANO",
+        "sum": 292,
+        "count": 1,
+        "max": 292,
+        "min": 292
+      },
+      "S1-createTime": {
+        "name": "S1-createTime",
+        "unit": "NONE",
+        "sum": 3596380578879,
+        "count": 2,
+        "max": 1798190289440,
+        "min": 1798190289439
+      },
+      "S0-taskQueuedTimeNanos": {
+        "name": "S0-taskQueuedTimeNanos",
+        "unit": "NANO",
+        "sum": 680208,
+        "count": 1,
+        "max": 680208,
+        "min": 680208
+      },
+      "S1-scanStageSchedulerCpuTimeNanos": {
+        "name": "S1-scanStageSchedulerCpuTimeNanos",
+        "unit": "NANO",
+        "sum": 301000,
+        "count": 2,
+        "max": 281000,
+        "min": 20000
+      },
+      "planAndOptimizeTimeNanosOnCpu": {
+        "name": "planAndOptimizeTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 4504000,
+        "count": 1,
+        "max": 4504000,
+        "min": 4504000
+      },
+      "S0-taskElapsedTimeNanos": {
+        "name": "S0-taskElapsedTimeNanos",
+        "unit": "NANO",
+        "sum": 577636167,
+        "count": 1,
+        "max": 577636167,
+        "min": 577636167
+      },
+      "S0-taskStartWaitForEventLoop": {
+        "name": "S0-taskStartWaitForEventLoop",
+        "unit": "NANO",
+        "sum": 229875,
+        "count": 1,
+        "max": 229875,
+        "min": 229875
+      },
+      "getColumnHandleTimeNanos": {
+        "name": "getColumnHandleTimeNanos",
+        "unit": "NANO",
+        "sum": 45541,
+        "count": 1,
+        "max": 45541,
+        "min": 45541
+      },
+      "systemAccessControl.getColumnMasks": {
+        "name": "systemAccessControl.getColumnMasks",
+        "unit": "NANO",
+        "sum": 625,
+        "count": 1,
+        "max": 625,
+        "min": 625
+      },
+      "optimizerTimeNanos": {
+        "name": "optimizerTimeNanos",
+        "unit": "NANO",
+        "sum": 2858916,
+        "count": 1,
+        "max": 2858916,
+        "min": 2858916
+      },
+      "S1-taskUpdateSerializedCpuNanos": {
+        "name": "S1-taskUpdateSerializedCpuNanos",
+        "unit": "NANO",
+        "sum": 538000,
+        "count": 4,
+        "max": 295000,
+        "min": 48000
+      },
+      "S1-taskUpdateDeliveredWallTimeNanos": {
+        "name": "S1-taskUpdateDeliveredWallTimeNanos",
+        "unit": "NANO",
+        "sum": 24988207,
+        "count": 4,
+        "max": 10435875,
+        "min": 3643333
+      },
+      "S1-scanStageSchedulerWallTimeNanos": {
+        "name": "S1-scanStageSchedulerWallTimeNanos",
+        "unit": "NANO",
+        "sum": 301542,
+        "count": 2,
+        "max": 280583,
+        "min": 20959
+      },
+      "S1-driverCountPerTask": {
+        "name": "S1-driverCountPerTask",
+        "unit": "NONE",
+        "sum": 8,
+        "count": 2,
+        "max": 4,
+        "min": 4
+      },
+      "S1-taskElapsedTimeNanos": {
+        "name": "S1-taskElapsedTimeNanos",
+        "unit": "NANO",
+        "sum": 1126801250,
+        "count": 2,
+        "max": 576402042,
+        "min": 550399208
+      },
+      "createSchedulerTimeNanosOnCpu": {
+        "name": "createSchedulerTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 217000,
+        "count": 1,
+        "max": 217000,
+        "min": 217000
+      },
+      "S0-driverCountPerTask": {
+        "name": "S0-driverCountPerTask",
+        "unit": "NONE",
+        "sum": 17,
+        "count": 1,
+        "max": 17,
+        "min": 17
+      },
+      "getCanonicalInfoTimeNanosOnCpu": {
+        "name": "getCanonicalInfoTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 16000,
+        "count": 1,
+        "max": 16000,
+        "min": 16000
+      },
+      "getViewTimeNanos": {
+        "name": "getViewTimeNanos",
+        "unit": "NANO",
+        "sum": 11167,
+        "count": 1,
+        "max": 11167,
+        "min": 11167
+      },
+      "S1-eventLoopMethodExecutionCpuNanos": {
+        "name": "S1-eventLoopMethodExecutionCpuNanos",
+        "unit": "NANO",
+        "sum": 1705000,
+        "count": 22,
+        "max": 411000,
+        "min": 0
+      },
+      "getTableHandleTimeNanos": {
+        "name": "getTableHandleTimeNanos",
+        "unit": "NANO",
+        "sum": 8958,
+        "count": 1,
+        "max": 8958,
+        "min": 8958
+      },
+      "S0-eventLoopMethodExecutionCpuNanos": {
+        "name": "S0-eventLoopMethodExecutionCpuNanos",
+        "unit": "NANO",
+        "sum": 273000,
+        "count": 9,
+        "max": 146000,
+        "min": 1000
+      },
+      "S0-taskScheduledTimeNanos": {
+        "name": "S0-taskScheduledTimeNanos",
+        "unit": "NANO",
+        "sum": 1934330,
+        "count": 1,
+        "max": 1934330,
+        "min": 1934330
+      },
+      "validateFinalPlanTimeNanos": {
+        "name": "validateFinalPlanTimeNanos",
+        "unit": "NANO",
+        "sum": 266875,
+        "count": 1,
+        "max": 266875,
+        "min": 266875
+      },
+      "createSchedulerTimeNanos": {
+        "name": "createSchedulerTimeNanos",
+        "unit": "NANO",
+        "sum": 216625,
+        "count": 1,
+        "max": 216625,
+        "min": 216625
+      },
+      "S0-taskPlanSerializedCpuNanos": {
+        "name": "S0-taskPlanSerializedCpuNanos",
+        "unit": "NANO",
+        "sum": 58000,
+        "count": 1,
+        "max": 58000,
+        "min": 58000
+      },
+      "S0-taskUpdateRoundTripTime": {
+        "name": "S0-taskUpdateRoundTripTime",
+        "unit": "NANO",
+        "sum": 3000000,
+        "count": 1,
+        "max": 3000000,
+        "min": 3000000
+      },
+      "S0-endTime": {
+        "name": "S0-endTime",
+        "unit": "NONE",
+        "sum": 1798190290019,
+        "count": 1,
+        "max": 1798190290019,
+        "min": 1798190290019
+      },
+      "getLayoutTimeNanos": {
+        "name": "getLayoutTimeNanos",
+        "unit": "NANO",
+        "sum": 139958,
+        "count": 2,
+        "max": 87958,
+        "min": 52000
+      },
+      "optimizerTimeNanosOnCpu": {
+        "name": "optimizerTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 2834000,
+        "count": 1,
+        "max": 2834000,
+        "min": 2834000
+      },
+      "S0-taskBlockedTimeNanos": {
+        "name": "S0-taskBlockedTimeNanos",
+        "unit": "NANO",
+        "sum": 9628962873,
+        "count": 1,
+        "max": 9628962873,
+        "min": 9628962873
+      },
+      "S1-taskUpdateDeliveredUpdates": {
+        "name": "S1-taskUpdateDeliveredUpdates",
+        "unit": "NONE",
+        "sum": 6,
+        "count": 4,
+        "max": 2,
+        "min": 1
+      },
+      "systemAccessControl.checkQueryIntegrity": {
+        "name": "systemAccessControl.checkQueryIntegrity",
+        "unit": "NANO",
+        "sum": 500,
+        "count": 1,
+        "max": 500,
+        "min": 500
+      },
+      "S1-taskPlanSerializedCpuNanos": {
+        "name": "S1-taskPlanSerializedCpuNanos",
+        "unit": "NANO",
+        "sum": 175000,
+        "count": 2,
+        "max": 162000,
+        "min": 13000
+      },
+      "S0-schedulerCpuTimeNanos": {
+        "name": "S0-schedulerCpuTimeNanos",
+        "unit": "NANO",
+        "sum": 91000,
+        "count": 1,
+        "max": 91000,
+        "min": 91000
+      },
+      "systemAccessControl.checkCanSelectFromColumns": {
+        "name": "systemAccessControl.checkCanSelectFromColumns",
+        "unit": "NANO",
+        "sum": 459,
+        "count": 1,
+        "max": 459,
+        "min": 459
+      },
+      "S0-createTime": {
+        "name": "S0-createTime",
+        "unit": "NONE",
+        "sum": 1798190289440,
+        "count": 1,
+        "max": 1798190289440,
+        "min": 1798190289440
+      },
+      "analyzeTimeNanosOnCpu": {
+        "name": "analyzeTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 550000,
+        "count": 1,
+        "max": 550000,
+        "min": 550000
+      },
+      "logicalPlannerTimeNanosOnCpu": {
+        "name": "logicalPlannerTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 332000,
+        "count": 1,
+        "max": 332000,
+        "min": 332000
+      },
+      "validateIntermediatePlanTimeNanosOnCpu": {
+        "name": "validateIntermediatePlanTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 79000,
+        "count": 1,
+        "max": 79000,
+        "min": 79000
+      },
+      "S1-taskScheduledTimeNanos": {
+        "name": "S1-taskScheduledTimeNanos",
+        "unit": "NANO",
+        "sum": 4359293125,
+        "count": 2,
+        "max": 2225332457,
+        "min": 2133960668
+      },
+      "getMaterializedViewTimeNanos": {
+        "name": "getMaterializedViewTimeNanos",
+        "unit": "NANO",
+        "sum": 2250,
+        "count": 1,
+        "max": 2250,
+        "min": 2250
+      },
+      "S0-taskUpdateDeliveredUpdates": {
+        "name": "S0-taskUpdateDeliveredUpdates",
+        "unit": "NONE",
+        "sum": 2,
+        "count": 1,
+        "max": 2,
+        "min": 2
+      },
+      "S0-taskUpdateDeliveredWallTimeNanos": {
+        "name": "S0-taskUpdateDeliveredWallTimeNanos",
+        "unit": "NANO",
+        "sum": 3052875,
+        "count": 1,
+        "max": 3052875,
+        "min": 3052875
+      },
+      "S1-schedulerWallTimeNanos": {
+        "name": "S1-schedulerWallTimeNanos",
+        "unit": "NANO",
+        "sum": 301542,
+        "count": 2,
+        "max": 280583,
+        "min": 20959
+      },
+      "validateIntermediatePlanTimeNanos": {
+        "name": "validateIntermediatePlanTimeNanos",
+        "unit": "NANO",
+        "sum": 78625,
+        "count": 1,
+        "max": 78625,
+        "min": 78625
+      },
+      "analyzeTimeNanos": {
+        "name": "analyzeTimeNanos",
+        "unit": "NANO",
+        "sum": 551542,
+        "count": 1,
+        "max": 551542,
+        "min": 551542
+      },
+      "getCanonicalInfoTimeNanos": {
+        "name": "getCanonicalInfoTimeNanos",
+        "unit": "NANO",
+        "sum": 15583,
+        "count": 1,
+        "max": 15583,
+        "min": 15583
+      },
+      "planAndOptimizeTimeNanos": {
+        "name": "planAndOptimizeTimeNanos",
+        "unit": "NANO",
+        "sum": 4529625,
+        "count": 1,
+        "max": 4529625,
+        "min": 4529625
+      },
+      "fragmentPlanTimeNanos": {
+        "name": "fragmentPlanTimeNanos",
+        "unit": "NANO",
+        "sum": 1240917,
+        "count": 1,
+        "max": 1240917,
+        "min": 1240917
+      },
+      "fragmentPlanTimeNanosOnCpu": {
+        "name": "fragmentPlanTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 1242000,
+        "count": 1,
+        "max": 1242000,
+        "min": 1242000
+      },
+      "S1-getSplitsTimeNanos": {
+        "name": "S1-getSplitsTimeNanos",
+        "unit": "NANO",
+        "sum": 4459,
+        "count": 1,
+        "max": 4459,
+        "min": 4459
+      },
+      "logicalPlannerTimeNanos": {
+        "name": "logicalPlannerTimeNanos",
+        "unit": "NANO",
+        "sum": 331541,
+        "count": 1,
+        "max": 331541,
+        "min": 331541
+      },
+      "S1-taskQueuedTimeNanos": {
+        "name": "S1-taskQueuedTimeNanos",
+        "unit": "NANO",
+        "sum": 7164167,
+        "count": 2,
+        "max": 3930083,
+        "min": 3234084
+      },
+      "checkAccessPermissionsTimeNanos": {
+        "name": "checkAccessPermissionsTimeNanos",
+        "unit": "NANO",
+        "sum": 22000,
+        "count": 1,
+        "max": 22000,
+        "min": 22000
+      },
+      "validateFinalPlanTimeNanosOnCpu": {
+        "name": "validateFinalPlanTimeNanosOnCpu",
+        "unit": "NANO",
+        "sum": 267000,
+        "count": 1,
+        "max": 267000,
+        "min": 267000
+      },
+      "S0-taskUpdateSerializedCpuNanos": {
+        "name": "S0-taskUpdateSerializedCpuNanos",
+        "unit": "NANO",
+        "sum": 45000,
+        "count": 1,
+        "max": 45000,
+        "min": 45000
+      },
+      "S1-schedulerCpuTimeNanos": {
+        "name": "S1-schedulerCpuTimeNanos",
+        "unit": "NANO",
+        "sum": 301000,
+        "count": 2,
+        "max": 281000,
+        "min": 20000
+      }
+    },
+    "progressPercentage": 100.0
+  }
+}

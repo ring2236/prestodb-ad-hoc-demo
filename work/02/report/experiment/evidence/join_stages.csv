@@ -1,0 +1,7 @@
+source,query_id,stage,operator,tasks,drivers,input_rows,output_rows
+groups_10k,20261225_091814_00099_76zkk,3,LookupJoinOperator,2,32,8166238,54133
+groups_10k,20261225_091814_00099_76zkk,4,ScanFilterAndProjectOperator,2,8,15000000,8166238
+groups_10k,20261225_091814_00099_76zkk,5,ScanFilterAndProjectOperator,1,1,10000,10000
+groups_500k,20261225_091829_00102_76zkk,3,LookupJoinOperator,2,32,8166238,2722883
+groups_500k,20261225_091829_00102_76zkk,4,ScanFilterAndProjectOperator,2,8,15000000,8166238
+groups_500k,20261225_091829_00102_76zkk,5,ScanFilterAndProjectOperator,1,1,500000,500000

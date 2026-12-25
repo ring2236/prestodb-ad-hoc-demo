@@ -1,0 +1,22 @@
+[
+  [
+    [
+      {
+        "Plan": {
+          "Node Type": "Index Only Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Scan Direction": "Forward",
+          "Index Name": "orders02_cover",
+          "Relation Name": "orders_sf1",
+          "Alias": "orders_sf1",
+          "Startup Cost": 0.43,
+          "Total Cost": 13204.23,
+          "Plan Rows": 372990,
+          "Plan Width": 16,
+          "Index Cond": "((orderkey >= 1500000) AND (orderkey < 3000000))"
+        }
+      }
+    ]
+  ]
+]
