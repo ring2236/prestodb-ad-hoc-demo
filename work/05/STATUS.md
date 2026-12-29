@@ -2,10 +2,10 @@
 
 ## 小组报告补充实验 · MPP 并行聚合
 
-- **状态** 已完成。沿用订单案例，增加 150 万、1,500 万和 1.5 亿行的单表聚合，比较 1、2、4、8 个 Worker。
-- **交付** [第 5 章精简稿](evidence/mpp/第5章-合稿精简版.md) · [实测图](evidence/mpp/results/main/mpp.png) · [实验方法与复现](evidence/mpp/README.md)
+- **状态** 已完成。完成 150 万、1,500 万和 1.5 亿行的单表聚合，比较 1、2、4、8 个 Worker。
+- **交付** [第 5 章合稿正文](report/chapter.md) · [实测图](evidence/mpp/results/main/mpp.png) · [实验方法与复现](evidence/mpp/README.md)
 - **验证** 24 次预热和 60 次正式查询均核对通过。单机 Docker 下，1.5 亿行的耗时中位数从 35.58 秒降至 11.49 秒。8 个 Worker 为同日晚间补测。
-- **交接** 01 合稿时可直接使用精简稿与主图。仓库中对应的目录为 `work/05/evidence/mpp/`。
+- **交接** 01 合稿时可直接使用合稿正文与主图。仓库中对应的目录为 `work/05/evidence/mpp/`。
 
 ## 原课堂汇报 · 跨源查询实跑与演示
 

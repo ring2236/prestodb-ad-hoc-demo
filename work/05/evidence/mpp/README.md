@@ -1,6 +1,6 @@
 # 05　PrestoDB 并行聚合实验
 
-**[第 5 章合稿精简版](第5章-合稿精简版.md) · [实验图](results/main/mpp.png) · [汇总数据](results/main/summary.csv)**
+**[第 5 章合稿正文](../../report/chapter.md) · [实验图](results/main/mpp.png) · [汇总数据](results/main/summary.csv)**
 
 在同一台主机上将 Worker 从 1 个增至 8 个，1.5 亿行订单的聚合耗时中位数从 **35.58 秒降至 11.49 秒**，加速 **3.10 倍**。单个 Worker 的 CPU 和内存配额固定，集群总配额随节点数增加。
 
@@ -19,6 +19,8 @@
 | [1、2、4 个 Worker](data/main/)、[8 个 Worker](data/extra8/) | 节点配置、计划文本、查询与统计快照。分布式计划和计时使用不同查询 ID |
 
 进入本目录，用 `python analyze.py` 复核 84 份查询快照、重建结果表，再运行 `python plot.py` 可重新制图。仓库不含约 1.86 GB 的 Parquet 表文件，可用下方步骤重建。05 无需 PostgreSQL、名单或其他章节的运行结果。
+
+[最终聚合任务记录](final_aggregation.csv) 摘自 1.5 亿行、8 个 Worker 的五轮正式查询，按任务列出输入和输出行数。每轮有 3 个任务各接收 17 行小计。
 
 ## 如何核对第 5 章的示例
 
