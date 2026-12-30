@@ -1,11 +1,11 @@
 # 02 系统架构与数据访问
 
 - **状态** 课程报告和补充实验已交付，待 01 统稿。
-- **本次变化** 第 2 章按最新分工说明存算分离、协调与执行分工、连接器和 Split。架构图用虚线标出调度、实线标出数据流。图中的对象存储用于原理说明，实际测试使用 TPC-H 和 PostgreSQL。
+- **本次变化** 第 2 章扩写为四节，正文约 2,400 字。沿同一条跨源 SQL 说明存算分离、Catalog 解析、元数据与类型映射、Split 划分和谓词下推。图 2-1 的对象存储用于原理说明，表 2-1 和表 2-2 取自 TPC-H 和 PostgreSQL 实测。
 - **合稿材料** [正文](report/chapter.md)、[Word 正文](report/02-系统架构与数据访问.docx)、[架构图 PNG](report/architecture.png) 和 [SVG 源图](report/architecture.svg)。
 - **补充材料** [实验附录](report/appendix.md)、[Word 附录](report/02-跨源读取实验附录.docx)、[复核说明和原始数据](report/experiment/README.md)、[完整下载包](02-报告与实验复核包.zip)。
-- **验证** 单机多 JVM 实测覆盖名单改组与还原、两档 SF10 跨源计数、1、2、4 个 Worker 扫描、手动分段及覆盖索引对照。55 次正式计时、127 份查询记录可在仓库根目录运行 `python3 work/02/report/experiment/verify.py` 离线复核。
-- **交接** 01 可直接合入正文与图 2-1。附录独立保留，计时结果与 05 的 Docker 实验分开解读。06 可复用 [1 万人名单](report/experiment/evidence/groups_10k.csv.gz) 和 [50 万人名单](report/experiment/evidence/groups_500k.csv.gz)。
+- **验证** 扩写沿用原始记录，已核对正文 SQL、两张表及分片计数。单机多 JVM 实测覆盖名单改组与还原、两档 SF10 跨源计数、1、2、4 个 Worker 扫描、手动分段及覆盖索引对照。55 次正式计时、127 份查询记录可在仓库根目录运行 `python3 work/02/report/experiment/verify.py` 离线复核。
+- **交接** 01 可按篇幅选用四节正文、图 2-1 及两张正文表。附录独立保留，计时结果与 05 的 Docker 实验分开解读。06 可复用 [1 万人名单](report/experiment/evidence/groups_10k.csv.gz) 和 [50 万人名单](report/experiment/evidence/groups_500k.csv.gz)。
 
 ## 课堂汇报阶段记录
 
