@@ -1,7 +1,9 @@
-# 04 · Worker 执行与 Driver 源码
+# 04 · Worker 执行与 Driver 源码（含报告第 4 章）
 
-- **状态** 待校对（已按 01 在 `work/01/result-check.md` 中的跨段复核意见完成三项修订，待 01 终审合入）。
-- **本次变化** 按 01 交叉复核意见修订三处细节：① 精确校正 PrestoDB `0.298.1` `LocalExecutionPlanner.java` 源码行号（`createLocalExchange` `L3288–L3371`：读取并发度 `L3301`、挂接写端 `L3348–L3353` 并单独注册 `DriverFactory` `L3354–L3360`、校验分区数 `L3367–L3368`、返回读端 `L3370`，并补齐 `L642–L655` 与 `L2525–L2550` 锚点）；② 在正文、讲稿与核对笔记中明确区分「`16` 个 Build Driver 实例」与「实际同时运行的线程数」，说明实例数由 `task.concurrency` 决定、实际并发运行线程由 `TaskExecutor` 按时间片调度，均值本身无法说明瞬时运行线程数；③ 统一均值近似写法（`8,134 ÷ 16 = 508.375 ≈ 508.38`，反推 `16 × 508.38 ≈ 8,134`），并统一采用「两路 Join 输入、三条 Pipeline」口径，同步微调两张 SVG 文案。
-- **交付物路径** [逐页内容和讲稿](slides.md) · [Worker 执行层级对照图](worker-execution-hierarchy.svg) · [Fragment 3 算子流水线图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)。
-- **验证或待验证** 已用 Python 1-based 行号逐行复核 PrestoDB `0.298.1` `LocalExecutionPlanner.java`、`TaskManagerConfig.java`、`Driver.java`、`Operator.java`、`Page.java` 全部引用行号；校验两张 SVG 的 XML 合法性及全宽渲染无重叠截断；校验 `work/04/*.md` 所有仓库相对路径链接有效。待验证：01 合入 PR #4、#6 后统一核对全组交叉引用及最终 PPT 合稿。
-- **交给谁／需要谁** 请 01 复核上述三项修订后合入 PR #4 并同步 `agent.md`；03 同步更新 `plan-annotation.md` 的「两路输入、三条流水线」表述后两部分口径即完全一致；终稿合成后交 02 复核术语/口语解释、06 复核全文数字与图示。
+- **状态** 已交付报告第 4 章完整扩写版正文与通用原理图，待 01 统稿复核；PPT 阶段素材（PR #4）已合入 `main`。
+- **本次变化** 按最新不限字数要求将第 4 章「任务调度与流水线执行」（`work/04/report/chapter.md`）扩充为 4.1–4.4 四个完整小节（纯中文约 2,100 字）：① `4.1` 系统阐述 `Plan Fragment → Stage → Task → Pipeline / Driver` 两级并行与 `TaskExecutor` 1 秒时间片（`SPLIT_RUN_QUANTA`）多级反馈队列调度，区分逻辑 Driver 实例数与物理线程数；② `4.2` 详述列式 `Page`（`Block[]` + `positionCount`）批处理优势与 `Driver.processInternal()` 逐页交接、结束传播与逆序算子回收流程；③ `4.3` 深入拆解算子级 `needsInput()` 与跨 Stage `OutputBuffer.isFull()` 背压传导、异步 Future 非阻塞让出线程，以及内存紧张时有状态算子（`HashAggregationOperator`、`HashBuilderOperator`）的本地磁盘溢写（Spill to Disk）与性能权衡；④ `4.4` 交代根 Stage 汇总与客户端 HTTP 分页游标流式拉取机制，并自然衔接第 5 章的长尾任务与 MPP 扩容分析。配图沿用去业务化的 `worker-pipeline.svg` / 2× 高清 `worker-pipeline.png`。
+- **交付物路径**
+  - 报告第 4 章：[第 4 章正文](report/chapter.md) · [Worker 内部流水线图 SVG](report/worker-pipeline.svg) · [高清 PNG](report/worker-pipeline.png)
+  - 原 PPT 阶段交付（已合入 `main`）：[逐页内容和讲稿](slides.md) · [Worker 执行层级对照图](worker-execution-hierarchy.svg) · [Fragment 3 算子流水线图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)
+- **验证或待验证** 已核对 9 条参考文献全部与正文角标 `[1]`–`[9]` 一一对应，并均在 Presto 原论文及 PrestoDB `0.298.1` 源码逐行验证（`LocalExecutionPlanner.java L3288–L3371`、`TaskManagerConfig.java L79`、`PrioritizedSplitRunner.java L43–L165`、`Page.java L45–L110`、`Driver.java L310–L583`、`PartitionedOutputBuffer.java L162`、`HashAggregationOperator.java L434`、`HashBuilderOperator.java L388`）；配图已高分辨率渲染目视确认无重叠截断、无具体业务标注。
+- **交给谁／需要谁** 请 01（安嘉祺）审阅合入 PR #11 并在全组统稿时采用 `work/04/report/chapter.md` 与 `work/04/report/worker-pipeline.png`（同时建议先合入修正署名错位的 PR #10）。
