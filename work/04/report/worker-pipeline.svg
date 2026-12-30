@@ -1,0 +1,166 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 570" width="1240" height="570" role="img" aria-labelledby="title desc">
+  <title id="title">PrestoDB Worker 内部任务调度与算子流水线执行示意</title>
+  <desc id="desc">展示 Plan Fragment 映射为 Stage 与 Worker Task 后，Task 内部多条 Driver 驱动算子链以列式 Page 向前传递数据；当下游缓冲满或算子繁忙时，背压通过 needsInput 暂停上游输出并让出线程；内存紧张时有状态算子向本地磁盘溢写；最终结果经根 Stage 流式返回客户端。</desc>
+  <defs>
+    <marker id="arr-data" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#00796d"/>
+    </marker>
+    <marker id="arr-ctrl" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#2858a8"/>
+    </marker>
+    <marker id="arr-bp" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto">
+      <path d="M0 1 L10 5 L0 9 Z" fill="#c2410c"/>
+    </marker>
+    <marker id="arr-spill-up" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="1" refY="5" orient="auto">
+      <path d="M10 1 L0 5 L10 9 Z" fill="#2858a8"/>
+    </marker>
+    <style>
+      text { font-family: "PingFang SC", "STHeiti", "Microsoft YaHei", sans-serif; fill: #142b46; }
+      .mono { font-family: "Menlo", "Consolas", monospace; }
+      .h1 { font-size: 16.5px; font-weight: 700; }
+      .h2 { font-size: 14.5px; font-weight: 700; }
+      .body { font-size: 13px; fill: #35516a; }
+      .small { font-size: 12px; fill: #4a637c; }
+      .pill-txt { font-size: 12.5px; font-weight: 700; fill: #ffffff; }
+      .lbl-data { font-size: 12.5px; font-weight: 700; fill: #00796d; }
+      .lbl-ctrl { font-size: 12px; font-weight: 600; fill: #2858a8; }
+      .lbl-bp { font-size: 12px; font-weight: 700; fill: #c2410c; }
+      .lbl-pause { font-size: 11.5px; font-weight: 700; fill: #b91c1c; }
+    </style>
+  </defs>
+
+  <!-- Pure white academic background -->
+  <rect width="1240" height="570" fill="#ffffff"/>
+
+  <!-- ================= TOP LAYER: Fragment -> Stage -> Task + Legend ================= -->
+  <rect x="24" y="18" width="192" height="62" rx="10" fill="#f1f5fa" stroke="#7594c3" stroke-width="1.8"/>
+  <text x="120" y="45" class="h2" text-anchor="middle">Plan Fragment</text>
+  <text x="120" y="67" class="small" text-anchor="middle">分布式计划片段</text>
+
+  <path d="M216 49 H282" stroke="#2858a8" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr-ctrl)"/>
+  <text x="249" y="39" class="lbl-ctrl" text-anchor="middle">映射</text>
+
+  <rect x="286" y="18" width="236" height="62" rx="10" fill="#e8f1fb" stroke="#2858a8" stroke-width="1.8"/>
+  <text x="404" y="45" class="h2" text-anchor="middle">Stage（Coordinator）</text>
+  <text x="404" y="67" class="small" text-anchor="middle">逻辑阶段 · 调度与状态跟踪</text>
+
+  <path d="M522 49 H596" stroke="#2858a8" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr-ctrl)"/>
+  <text x="559" y="39" class="lbl-ctrl" text-anchor="middle">派发 Split</text>
+
+  <rect x="600" y="18" width="276" height="62" rx="10" fill="#f1f5fa" stroke="#7594c3" stroke-width="1.8"/>
+  <text x="738" y="45" class="h2" text-anchor="middle">Task（Worker 节点实例）</text>
+  <text x="738" y="67" class="small" text-anchor="middle">下发至各 Worker 并行执行</text>
+
+  <!-- Vertical dashed arrow down into Worker Task box -->
+  <path d="M738 80 V108" stroke="#2858a8" stroke-width="2.2" stroke-dasharray="5 3" fill="none" marker-end="url(#arr-ctrl)"/>
+
+  <!-- Legend box (top-right) -->
+  <rect x="908" y="14" width="308" height="76" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <line x1="924" y1="35" x2="968" y2="35" stroke="#00796d" stroke-width="2.5" marker-end="url(#arr-data)"/>
+  <text x="978" y="39" class="small">Page 列式数据传递方向</text>
+  <line x1="924" y1="56" x2="968" y2="56" stroke="#c2410c" stroke-width="2.2" stroke-dasharray="5 3" marker-end="url(#arr-bp)"/>
+  <text x="978" y="60" class="small">背压反馈 / 下游阻塞位置</text>
+  <line x1="924" y1="77" x2="968" y2="77" stroke="#2858a8" stroke-width="2.0" stroke-dasharray="5 3" marker-end="url(#arr-ctrl)"/>
+  <text x="978" y="81" class="small">任务调度 / 本地磁盘溢写</text>
+
+  <!-- ================= MIDDLE LEFT: WORKER TASK INTERNAL PIPELINE ================= -->
+  <rect x="24" y="112" width="916" height="316" rx="14" fill="#f1f5fa" stroke="#7594c3" stroke-width="2"/>
+  <text x="44" y="140" class="h1">Worker 节点 · Task 内部执行（TaskExecutor 按时间片协作调度多个 Driver 实例）</text>
+
+  <!-- Driver 2..N compact bar ON TOP so Spill arrow below Driver 1 crosses ZERO text! -->
+  <rect x="44" y="154" width="876" height="42" rx="10" fill="#ffffff" stroke="#94aec9" stroke-width="1.4" stroke-dasharray="6 4"/>
+  <rect x="58" y="162" width="128" height="26" rx="6" fill="#475569"/>
+  <text x="122" y="180" class="pill-txt" text-anchor="middle">Driver 2 … N</text>
+  <text x="202" y="180" class="body">同构流水线实例共享线程池，按时间片轮转推进；任一算子阻塞时主动返回 Future 释放线程</text>
+
+  <!-- Driver 1 (Expanded Pipeline BELOW Driver 2..N) -->
+  <rect x="44" y="208" width="876" height="204" rx="12" fill="#ffffff" stroke="#7594c3" stroke-width="1.8"/>
+  <rect x="58" y="220" width="164" height="26" rx="6" fill="#2858a8"/>
+  <text x="140" y="238" class="pill-txt" text-anchor="middle">Driver 1（算子流水线）</text>
+
+  <!-- Backpressure feedback arc ABOVE Op 3 -> Op 4 -->
+  <path d="M824 282 V234 H568 V278" stroke="#c2410c" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-end="url(#arr-bp)"/>
+  <rect x="584" y="221" width="232" height="24" rx="6" fill="#fff7ed" stroke="#fdba74" stroke-width="1.2"/>
+  <text x="700" y="237" class="lbl-bp" text-anchor="middle">背压：缓冲满 / needsInput()=false</text>
+
+  <!-- Operator 1: Scan / Exchange -->
+  <rect x="58" y="282" width="160" height="72" rx="10" fill="#f8fafc" stroke="#7594c3" stroke-width="1.6"/>
+  <text x="138" y="310" class="h2" text-anchor="middle">Scan / Exchange</text>
+  <text x="138" y="334" class="small" text-anchor="middle">读取 Split 或上游页</text>
+
+  <!-- Arrow Op1 -> Op2 -->
+  <path d="M218 318 H262" stroke="#00796d" stroke-width="2.6" fill="none" marker-end="url(#arr-data)"/>
+  <text x="240" y="307" class="lbl-data" text-anchor="middle">Page</text>
+
+  <!-- Operator 2: Filter & Project -->
+  <rect x="266" y="282" width="160" height="72" rx="10" fill="#f8fafc" stroke="#7594c3" stroke-width="1.6"/>
+  <text x="346" y="310" class="h2" text-anchor="middle">Filter &amp; Project</text>
+  <text x="346" y="334" class="small" text-anchor="middle">过滤条件与列投影</text>
+
+  <!-- Arrow Op2 -> Op3 -->
+  <path d="M426 318 H470" stroke="#00796d" stroke-width="2.6" fill="none" marker-end="url(#arr-data)"/>
+  <text x="448" y="307" class="lbl-data" text-anchor="middle">Page</text>
+
+  <!-- Operator 3: Stateful Operator (HashJoin / HashAgg) -->
+  <rect x="474" y="282" width="184" height="72" rx="10" fill="#e8f1fb" stroke="#2858a8" stroke-width="2"/>
+  <text x="566" y="310" class="h2" text-anchor="middle">HashJoin / HashAgg</text>
+  <text x="566" y="334" class="small" text-anchor="middle">有状态算子（可溢写）</text>
+
+  <!-- Arrow Op3 -> Op4 (with clean blocking pause indicator!) -->
+  <path d="M658 318 H738" stroke="#00796d" stroke-width="2.6" fill="none" marker-end="url(#arr-data)"/>
+  <text x="698" y="307" class="lbl-data" text-anchor="middle">Page</text>
+  <!-- Red pause symbol cleanly centered under arrow -->
+  <line x1="694" y1="330" x2="694" y2="348" stroke="#dc2626" stroke-width="3.2"/>
+  <line x1="702" y1="330" x2="702" y2="348" stroke="#dc2626" stroke-width="3.2"/>
+  <!-- Blocking pill cleanly BELOW the boxes with generous margin -->
+  <rect x="652" y="366" width="102" height="24" rx="12" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
+  <text x="703" y="382" class="lbl-pause" text-anchor="middle">阻塞暂停位置</text>
+
+  <!-- Operator 4: TaskOutput / OutputBuffer -->
+  <rect x="742" y="282" width="164" height="72" rx="10" fill="#fff7ed" stroke="#c2410c" stroke-width="1.8"/>
+  <text x="824" y="310" class="h2" text-anchor="middle">TaskOutput</text>
+  <text x="824" y="334" class="small" text-anchor="middle">写入输出缓冲区</text>
+
+  <!-- Clean left-aligned note under Op 1 & Op 2 (stops at x=510, far clear of Spill arrow at x=566!) -->
+  <text x="58" y="386" class="small">逐页交接：current.getOutput() → next.addInput(page)</text>
+
+  <!-- ================= RIGHT SIDE: ROOT STAGE & CLIENT ================= -->
+  <path d="M906 318 H988" stroke="#00796d" stroke-width="2.8" fill="none" marker-end="url(#arr-data)"/>
+  <text x="954" y="302" class="lbl-data" text-anchor="middle">Exchange</text>
+  <text x="954" y="338" class="small" text-anchor="middle">输出页流</text>
+
+  <rect x="992" y="182" width="224" height="104" rx="12" fill="#e8f1fb" stroke="#2858a8" stroke-width="2"/>
+  <text x="1104" y="216" class="h2" text-anchor="middle">根 Stage（Coordinator）</text>
+  <text x="1104" y="244" class="body" text-anchor="middle">汇总上游 Task 输出缓冲</text>
+  <text x="1104" y="268" class="small" text-anchor="middle">维护结果游标与分页缓存</text>
+
+  <path d="M1104 286 V344" stroke="#00796d" stroke-width="2.8" fill="none" marker-end="url(#arr-data)"/>
+  <text x="1162" y="320" class="lbl-data" text-anchor="middle">HTTP 流式拉取</text>
+
+  <rect x="992" y="348" width="224" height="78" rx="12" fill="#ffffff" stroke="#00796d" stroke-width="2"/>
+  <text x="1104" y="381" class="h2" text-anchor="middle">客户端（Client）</text>
+  <text x="1104" y="407" class="small" text-anchor="middle">按页消费查询结果</text>
+
+  <!-- ================= BOTTOM LEFT: COLUMNAR PAGE CALLOUT ================= -->
+  <rect x="24" y="460" width="416" height="90" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+  <text x="42" y="484" class="h2">列式数据页 Page（每列 1 个 Block，共 N 行）</text>
+  <rect x="42" y="496" width="94" height="21" rx="4" fill="#e8f1fb" stroke="#7594c3"/>
+  <text x="89" y="511" font-size="11.5" font-weight="700" class="mono" text-anchor="middle">Block 0</text>
+  <rect x="144" y="496" width="278" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="283" y="511" font-size="11.5" class="mono" fill="#35516a" text-anchor="middle">[ col0_0 | col0_1 | ... | col0_N ]</text>
+  <rect x="42" y="522" width="94" height="21" rx="4" fill="#e6f4f1" stroke="#00796d"/>
+  <text x="89" y="537" font-size="11.5" font-weight="700" class="mono" text-anchor="middle">Block 1</text>
+  <rect x="144" y="522" width="278" height="21" rx="4" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="283" y="537" font-size="11.5" class="mono" fill="#35516a" text-anchor="middle">[ col1_0 | col1_1 | ... | col1_N ]</text>
+
+  <!-- ================= BOTTOM RIGHT: DISK SPILL CALLOUT ================= -->
+  <!-- Completely clean vertical dashed arrow from HashJoin/HashAgg (x=566, y=354) straight down to Spill box (y=460)! -->
+  <path d="M566 358 V454" stroke="#2858a8" stroke-width="2.2" stroke-dasharray="6 4" fill="none" marker-start="url(#arr-spill-up)" marker-end="url(#arr-ctrl)"/>
+  <rect x="578" y="432" width="166" height="20" rx="4" fill="#ffffff"/>
+  <text x="582" y="447" class="lbl-ctrl">内存紧张时溢写 / 读回</text>
+
+  <rect x="470" y="460" width="470" height="90" rx="12" fill="#f8fafc" stroke="#2858a8" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="490" y="486" class="h2">本地磁盘溢写（Spill to Disk）</text>
+  <text x="490" y="510" class="body">可回收内存接近上限时，触发 handleMemoryRevoke() 将哈希表</text>
+  <text x="490" y="532" class="body">或排序缓冲暂存本地磁盘以释放内存，后续分批读回完成合并。</text>
+</svg>

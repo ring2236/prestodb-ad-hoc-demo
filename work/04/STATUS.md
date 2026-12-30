@@ -1,7 +1,9 @@
-# 04 · Worker 执行与 Driver 源码
+# 04 · Worker 执行与 Driver 源码（含报告第 4 章）
 
-- **状态** 待校对（已按 01 在 `work/01/result-check.md` 中的跨段复核意见完成三项修订，待 01 终审合入）。
-- **本次变化** 按 01 交叉复核意见修订三处细节：① 精确校正 PrestoDB `0.298.1` `LocalExecutionPlanner.java` 源码行号（`createLocalExchange` `L3288–L3371`：读取并发度 `L3301`、挂接写端 `L3348–L3353` 并单独注册 `DriverFactory` `L3354–L3360`、校验分区数 `L3367–L3368`、返回读端 `L3370`，并补齐 `L642–L655` 与 `L2525–L2550` 锚点）；② 在正文、讲稿与核对笔记中明确区分「`16` 个 Build Driver 实例」与「实际同时运行的线程数」，说明实例数由 `task.concurrency` 决定、实际并发运行线程由 `TaskExecutor` 按时间片调度，均值本身无法说明瞬时运行线程数；③ 统一均值近似写法（`8,134 ÷ 16 = 508.375 ≈ 508.38`，反推 `16 × 508.38 ≈ 8,134`），并统一采用「两路 Join 输入、三条 Pipeline」口径，同步微调两张 SVG 文案。
-- **交付物路径** [逐页内容和讲稿](slides.md) · [Worker 执行层级对照图](worker-execution-hierarchy.svg) · [Fragment 3 算子流水线图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)。
-- **验证或待验证** 已用 Python 1-based 行号逐行复核 PrestoDB `0.298.1` `LocalExecutionPlanner.java`、`TaskManagerConfig.java`、`Driver.java`、`Operator.java`、`Page.java` 全部引用行号；校验两张 SVG 的 XML 合法性及全宽渲染无重叠截断；校验 `work/04/*.md` 所有仓库相对路径链接有效。待验证：01 合入 PR #4、#6 后统一核对全组交叉引用及最终 PPT 合稿。
-- **交给谁／需要谁** 请 01 复核上述三项修订后合入 PR #4 并同步 `agent.md`；03 同步更新 `plan-annotation.md` 的「两路输入、三条流水线」表述后两部分口径即完全一致；终稿合成后交 02 复核术语/口语解释、06 复核全文数字与图示。
+- **状态** 已交付报告第 4 章正文与通用原理图，待 01 统稿复核；PPT 阶段素材（PR #4）已合入 `main`。
+- **本次变化** 按 `PrestoDB小组报告分工与实验设计.md` 撰写第 4 章「任务调度与流水线执行」（`work/04/report/chapter.md`），覆盖 Plan Fragment → Stage → Task → Driver/Operator 逐页处理（`Page`）、`needsInput()` 与输出缓冲背压及非阻塞线程让出、内存紧张时的本地磁盘溢写（Spill），以及根 Stage 汇总后经 HTTP 流式返回客户端；另绘制去业务化的通用 Worker 内部流水线图（`worker-pipeline.svg` 及 2× 高清 `worker-pipeline.png`），清晰标出 `Page` 传递方向、下游暂停接收时的阻塞位置与磁盘溢写路径。
+- **交付物路径**
+  - 报告第 4 章：[第 4 章正文](report/chapter.md) · [Worker 内部流水线图 SVG](report/worker-pipeline.svg) · [高清 PNG](report/worker-pipeline.png)
+  - 原 PPT 阶段交付（已合入 `main`）：[逐页内容和讲稿](slides.md) · [Worker 执行层级对照图](worker-execution-hierarchy.svg) · [Fragment 3 算子流水线图](operator-pipeline.svg) · [Driver 0.298.1 源码核对笔记](driver-source-notes.md)
+- **验证或待验证** 已核对报告正文约 530 字（纯中文 497 字，符合 450–600 字要求）、全部引用链接均指向 Presto 原论文及 PrestoDB `0.298.1` 精确源码行号（`Driver.java L310–L583`、`PartitionedOutputBuffer.java L162`、`HashAggregationOperator.java L434`）；已校验 `worker-pipeline.svg` 的 XML 合法性并高分辨率渲染检查 `worker-pipeline.png` 确认无重叠截断、无具体业务标注。
+- **交给谁／需要谁** 请 01（安嘉祺）审阅合入并在全组统稿时直接引用 `work/04/report/chapter.md` 与 `work/04/report/worker-pipeline.png`（同时建议先合入修正署名错位的 PR #10）。
