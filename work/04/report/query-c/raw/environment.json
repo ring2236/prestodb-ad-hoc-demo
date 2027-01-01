@@ -1,0 +1,30 @@
+{
+  "nodes": [
+    [
+      false,
+      "0.298.1-9e1b45f",
+      "active"
+    ],
+    [
+      false,
+      "0.298.1-9e1b45f",
+      "active"
+    ],
+    [
+      true,
+      "0.298.1-9e1b45f",
+      "active"
+    ]
+  ],
+  "sql": {
+    "direct": "SELECT orderkey FROM tpch.sf10.orders WHERE orderdate >= DATE '1998-05-01'",
+    "sorted": "SELECT orderkey FROM tpch.sf10.orders WHERE orderdate >= DATE '1998-05-01' ORDER BY orderkey"
+  },
+  "start_utc": "2026-12-31T17:12:24.714386+00:00",
+  "session": {
+    "distributed_sort": "true",
+    "spill_enabled": "false",
+    "task_concurrency": "16",
+    "order_by_spill_enabled": "true"
+  }
+}
