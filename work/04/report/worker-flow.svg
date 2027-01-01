@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="492" viewBox="0 0 1500 492" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<title>Worker 内部的 Page 传递和背压</title>
+<desc>同一条流水线的两个时刻。输出缓冲区有空间时，Driver 从上游取得 Page 交给输出算子。缓冲区满时输出算子阻塞，Driver 暂停在该处取页，空间释放后再继续。</desc>
+<defs>
+<marker id="go" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path fill="#00796e" d="M0 0L8 4L0 8Z"/></marker>
+<marker id="wait" markerWidth="10" markerHeight="10" refX="7" refY="4" orient="auto"><path fill="#ae4b19" d="M0 0L8 4L0 8Z"/></marker>
+</defs>
+<rect width="1500" height="492" rx="16" fill="#f3f6f9"/>
+<g font-size="34" fill="#233e56" text-anchor="middle" font-weight="bold">
+<text x="387" y="56">上游算子</text><text x="911" y="56">输出算子</text><text x="1310" y="56">输出缓冲区</text>
+</g>
+<path d="M38 81H1462M38 259H1462" stroke="#bcced7" stroke-width="2"/>
+<g text-anchor="middle">
+<g font-weight="bold" font-size="37">
+<text x="124" y="162" fill="#006b60">传递</text><text x="124" y="350" fill="#a04413">背压</text>
+</g>
+<g font-size="29" fill="#455d70"><text x="124" y="207">有空位</text><text x="124" y="395">缓冲区满</text></g>
+<g stroke="#9ab9c9" stroke-width="2" fill="#fff">
+<rect x="244" y="113" width="286" height="114" rx="10"/><rect x="768" y="113" width="286" height="114" rx="10"/>
+<rect x="244" y="299" width="286" height="114" rx="10"/>
+<rect x="768" y="299" width="286" height="114" rx="10" fill="#fff3e9" stroke="#c56b36"/>
+</g>
+<g font-size="33" font-weight="bold" fill="#17364e">
+<text x="387" y="160">扫描、过滤</text><text x="911" y="160">接收数据页</text>
+<text x="387" y="346">扫描、过滤</text><text x="911" y="346" fill="#9c4013">暂停接收</text>
+</g>
+<g font-size="29" fill="#36536a">
+<text x="387" y="202">getOutput()</text><text x="911" y="202">addInput(page)</text>
+<text x="387" y="389">暂不取下一页</text><text x="911" y="389" fill="#9c4013">等待可写</text>
+</g>
+<g stroke="#00796e" stroke-width="5" marker-end="url(#go)" fill="none"><path d="M538 171H751"/><path d="M1062 171H1167"/></g>
+<text x="645" y="148" font-size="32" font-weight="bold" fill="#006b60">Page</text>
+<g fill="#fff" stroke-width="3"><rect x="1186" y="122" width="248" height="96" rx="8" stroke="#4d938d"/><rect x="1186" y="308" width="248" height="96" rx="8" stroke="#be5c29"/></g>
+<path d="M1200 135h48v70h-48zM1257 135h48v70h-48z" fill="#008578"/>
+<path d="M1314 135h48v70h-48zM1371 135h48v70h-48z" fill="#dbebe9"/>
+<path d="M1200 321h48v70h-48zM1257 321h48v70h-48zM1314 321h48v70h-48zM1371 321h48v70h-48z" fill="#bf5720"/>
+<path d="M539 356H610M695 356H759M1062 356H1176" stroke="#ab6040" stroke-width="4" stroke-dasharray="11 9"/>
+<g fill="#ad4d1e"><rect x="631" y="331" width="14" height="50" rx="2"/><rect x="657" y="331" width="14" height="50" rx="2"/></g>
+<path d="M1310 415V452H390V422" fill="none" stroke="#ae4b19" stroke-width="4" stroke-dasharray="11 8" marker-end="url(#wait)"/>
+<rect x="587" y="429" width="530" height="48" fill="#f3f6f9"/><text x="852" y="463" font-size="30" fill="#953c12">下游阻塞，Driver 暂停本次交接</text>
+</g></svg>

@@ -1,0 +1,20 @@
+Fragment 0 [SINGLE]
+    Output layout: [orderkey]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Output[PlanNodeId 6][orderkey] => [orderkey:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: ?}
+        - RemoteSource[1]  => [orderkey:bigint]
+
+Fragment 1 [tpch:orders:15000000]
+    Output layout: [orderkey]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - ScanFilterProject[PlanNodeId 0,286,2][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf10.0', layout='Optional[orders:sf10.0]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1998-05-01'), projectLocality = LOCAL] => [orderkey:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+            orderkey := tpch:orderkey (1:49)
+            orderdate := tpch:orderdate (1:49)
+            tpch:orderstatus
+                :: [["F"], ["O"], ["P"]]

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="354" viewBox="0 0 1500 354" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<title>查询 C 第一轮实测的首批结果、扫描计数及接收完成时间</title>
+<desc>直接返回时，首批结果早于扫描计数升至一千五百万。排序后首批结果和一千五百万的计数同时出现。节点等距排列，不按实际用时缩放。</desc>
+<rect width="1500" height="354" rx="14" fill="#f3f6f9"/>
+<path d="M37 177H1463" stroke="#c4d2de" stroke-width="2"/>
+<g text-anchor="middle">
+<text x="121" y="102" fill="#193a51" font-size="36" font-weight="bold">直接返回</text>
+<rect x="225" y="26" width="350" height="130" rx="12" fill="#00766d" stroke="#00766d" stroke-width="2"/>
+  <text x="400" y="83" fill="#ffffff" font-size="37" font-weight="bold">首批　14.85 秒</text>
+  <text x="400" y="131" fill="#ffffff" font-size="31">扫描计数 0 行</text>
+<path d="M587 91h54m-17 -16l18 16 -18 16" fill="none" stroke="#516e80" stroke-width="5"/>
+<rect x="660" y="26" width="350" height="130" rx="12" fill="#ffffff" stroke="#bdd0dd" stroke-width="2"/>
+  <text x="835" y="83" fill="#1e4059" font-size="37" font-weight="bold">进度　19.53 秒</text>
+  <text x="835" y="131" fill="#1e4059" font-size="31">扫描计数 750 万 行</text>
+<path d="M1022 91h54m-17 -16l18 16 -18 16" fill="none" stroke="#516e80" stroke-width="5"/>
+<rect x="1095" y="26" width="350" height="130" rx="12" fill="#ffffff" stroke="#bdd0dd" stroke-width="2"/>
+  <text x="1270" y="83" fill="#1e4059" font-size="37" font-weight="bold">收齐　19.65 秒</text>
+  <text x="1270" y="131" fill="#1e4059" font-size="31">扫描计数 1,500 万 行</text>
+<text x="121" y="274" fill="#193a51" font-size="36" font-weight="bold">排序返回</text>
+<rect x="225" y="198" width="350" height="130" rx="12" fill="#ffffff" stroke="#bdd0dd" stroke-width="2"/>
+  <text x="400" y="255" fill="#1e4059" font-size="37" font-weight="bold">进度　19.17 秒</text>
+  <text x="400" y="303" fill="#1e4059" font-size="31">扫描计数 750 万 行</text>
+<path d="M587 263h54m-17 -16l18 16 -18 16" fill="none" stroke="#516e80" stroke-width="5"/>
+<rect x="660" y="198" width="350" height="130" rx="12" fill="#00766d" stroke="#00766d" stroke-width="2"/>
+  <text x="835" y="255" fill="#ffffff" font-size="37" font-weight="bold">首批　19.76 秒</text>
+  <text x="835" y="303" fill="#ffffff" font-size="31">扫描计数 1,500 万 行</text>
+<path d="M1022 263h54m-17 -16l18 16 -18 16" fill="none" stroke="#516e80" stroke-width="5"/>
+<rect x="1095" y="198" width="350" height="130" rx="12" fill="#ffffff" stroke="#bdd0dd" stroke-width="2"/>
+  <text x="1270" y="255" fill="#1e4059" font-size="37" font-weight="bold">收齐　20.11 秒</text>
+  <text x="1270" y="303" fill="#1e4059" font-size="31">扫描计数 1,500 万 行</text>
+</g></svg>

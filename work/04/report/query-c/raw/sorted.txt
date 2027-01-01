@@ -1,0 +1,29 @@
+Fragment 0 [SINGLE]
+    Output layout: [orderkey]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Output[PlanNodeId 8][orderkey] => [orderkey:bigint]
+        - RemoteMerge[1] Optional[OrderingScheme {orderBy='[Ordering {variable='orderkey', sortOrder='ASC_NULLS_LAST'}]', orderings='{orderkey=ASC_NULLS_LAST}'}] => [orderkey:bigint]
+
+Fragment 1 [ROUND_ROBIN]
+    Output layout: [orderkey]
+    Output partitioning: SINGLE []
+    Output ordering: Optional[OrderingScheme {orderBy='[Ordering {variable='orderkey', sortOrder='ASC_NULLS_LAST'}]', orderings='{orderkey=ASC_NULLS_LAST}'}]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - LocalMerge[PlanNodeId 414][orderkey ASC_NULLS_LAST] => [orderkey:bigint]
+        - PartialSort[PlanNodeId 382][orderkey ASC_NULLS_LAST] => [orderkey:bigint]
+            - RemoteSource[2]  => [orderkey:bigint]
+
+Fragment 2 [tpch:orders:15000000]
+    Output layout: [orderkey]
+    Output partitioning: ROUND_ROBIN []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - ScanFilterProject[PlanNodeId 0,379,2][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf10.0', layout='Optional[orders:sf10.0]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1998-05-01'), projectLocality = LOCAL] => [orderkey:bigint]
+            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+            orderkey := tpch:orderkey (1:49)
+            orderdate := tpch:orderdate (1:49)
+            tpch:orderstatus
+                :: [["F"], ["O"], ["P"]]
