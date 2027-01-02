@@ -1,0 +1,38 @@
+Fragment 0 [SINGLE]
+    Output layout: [orderstatus, count, sum]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Output[PlanNodeId 9][orderstatus, order_count, amount] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+            order_count := count (2:8)
+            amount := sum (3:8)
+        - RemoteSource[1]  => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+
+Fragment 1 [HASH]
+    Output layout: [orderstatus, count, sum]
+    Output partitioning: SINGLE []
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Project[PlanNodeId 502][projectLocality = LOCAL] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+        - Aggregate(FINAL)[orderstatus][$hashvalue][PlanNodeId 4] => [orderstatus:varchar(1), $hashvalue:bigint, count:bigint, sum:decimal(38,2)]
+                count := "presto.default.count"((count_13)) (2:8)
+                sum := "presto.default.sum"((sum_14)) (3:8)
+            - LocalExchange[PlanNodeId 436][HASH][$hashvalue] (orderstatus) => [orderstatus:varchar(1), count_13:bigint, sum_14:varbinary, $hashvalue:bigint]
+                - RemoteSource[2]  => [orderstatus:varchar(1), count_13:bigint, sum_14:varbinary, $hashvalue_15:bigint]
+
+Fragment 2 [tpch:orders:15000000]
+    Output layout: [orderstatus, count_13, sum_14, $hashvalue_16]
+    Output partitioning: HASH [orderstatus][$hashvalue_16]
+    Output encoding: COLUMNAR
+    Stage Execution Strategy: UNGROUPED_EXECUTION
+    - Aggregate(PARTIAL)[orderstatus][$hashvalue_16][PlanNodeId 440] => [orderstatus:varchar(1), $hashvalue_16:bigint, count_13:bigint, sum_14:varbinary]
+            count_13 := "presto.default.count"(*) (2:8)
+            sum_14 := "presto.default.sum"((expr)) (3:8)
+        - ScanFilterProject[PlanNodeId 0,388,2][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf10.0', layout='Optional[orders:sf10.0]'}, grouped = false, filterPredicate = (orderdate) >= (DATE'1995-01-01'), projectLocality = LOCAL] => [orderstatus:varchar(1), expr:decimal(18,2), $hashvalue_16:bigint]
+                Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+                expr := CAST(totalprice AS decimal(18,2)) (4:7)
+                $hashvalue_16 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(orderstatus), BIGINT'0')) (4:7)
+                orderstatus := tpch:orderstatus (4:6)
+                    :: [["F"], ["O"], ["P"]]
+                totalprice := tpch:totalprice (4:6)
+                orderdate := tpch:orderdate (4:6)

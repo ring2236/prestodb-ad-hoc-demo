@@ -1,0 +1,20 @@
+- Output[PlanNodeId 9][orderstatus, order_count, amount] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+        order_count := count (2:8)
+        amount := sum (3:8)
+    - RemoteStreamingExchange[PlanNodeId 390][GATHER - COLUMNAR] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+        - Project[PlanNodeId 472][projectLocality = LOCAL] => [orderstatus:varchar(1), count:bigint, sum:decimal(38,2)]
+            - Aggregate[orderstatus][$hashvalue][PlanNodeId 4] => [orderstatus:varchar(1), $hashvalue:bigint, count:bigint, sum:decimal(38,2)]
+                    count := "presto.default.count"(*) (2:8)
+                    sum := "presto.default.sum"((expr)) (3:8)
+                - LocalExchange[PlanNodeId 422][HASH][$hashvalue] (orderstatus) => [orderstatus:varchar(1), expr:decimal(18,2), $hashvalue:bigint]
+                        Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: ?}
+                    - RemoteStreamingExchange[PlanNodeId 389][REPARTITION - COLUMNAR][$hashvalue_13] => [orderstatus:varchar(1), expr:decimal(18,2), $hashvalue_13:bigint]
+                            Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: ?}
+                        - ScanFilterProject[PlanNodeId 0,388,2][table = TableHandle {connectorId='tpch', connectorHandle='orders:sf10.0', layout='Optional[orders:sf10.0]'}, filterPredicate = (orderdate) >= (DATE'1995-01-01'), projectLocality = LOCAL] => [orderstatus:varchar(1), expr:decimal(18,2), $hashvalue_14:bigint]
+                                Estimates: {source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}/{source: CostBasedSourceInfo, rows: ? (?), cpu: ?, memory: 0.00, network: 0.00}
+                                expr := CAST(totalprice AS decimal(18,2)) (4:7)
+                                $hashvalue_14 := combine_hash(BIGINT'0', COALESCE($operator$hash_code(orderstatus), BIGINT'0')) (4:7)
+                                orderstatus := tpch:orderstatus (4:6)
+                                    :: [["F"], ["O"], ["P"]]
+                                totalprice := tpch:totalprice (4:6)
+                                orderdate := tpch:orderdate (4:6)

@@ -1,0 +1,34 @@
+{
+  "timestamp": "2027-01-02T14:03:27.661266+00:00",
+  "nodes": [
+    [
+      true,
+      "0.298.1-9e1b45f",
+      "active"
+    ],
+    [
+      false,
+      "0.298.1-9e1b45f",
+      "active"
+    ],
+    [
+      false,
+      "0.298.1-9e1b45f",
+      "active"
+    ]
+  ],
+  "defaults": {
+    "adaptive_partial_aggregation": "false",
+    "adaptive_partial_aggregation_unique_rows_ratio_threshold": "0.8",
+    "add_exchange_below_partial_aggregation_over_group_id": "false",
+    "hash_partition_count": "100",
+    "partial_aggregation_byte_reduction_threshold": "0.5",
+    "partial_aggregation_strategy": "ALWAYS",
+    "prefer_partial_aggregation": "",
+    "push_partial_aggregation_through_join": "false",
+    "streaming_for_partial_aggregation_enabled": "false",
+    "task_concurrency": "16",
+    "track_partial_aggregation_history": "true",
+    "use_partial_aggregation_history": "false"
+  }
+}

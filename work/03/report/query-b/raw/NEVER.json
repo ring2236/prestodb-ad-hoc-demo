@@ -1,0 +1,139 @@
+{
+  "queryId": "20270102_140350_00012_q2tvi",
+  "policy": "NEVER",
+  "results": [
+    [
+      "O",
+      7307464,
+      "1097461633118.62"
+    ],
+    [
+      "P",
+      383352,
+      "70860142914.48"
+    ],
+    [
+      "F",
+      475422,
+      "65352931161.08"
+    ]
+  ],
+  "queryStats": {
+    "rawInputPositions": 15000000,
+    "shuffledPositions": 8166241,
+    "shuffledDataSize": "163.57MB"
+  },
+  "stages": [
+    {
+      "fragment": "0",
+      "taskCount": 1,
+      "workers": 1,
+      "operators": [
+        {
+          "operatorType": "ExchangeOperator",
+          "planNodeId": "390",
+          "totalDrivers": 16,
+          "inputPositions": 3,
+          "inputDataSizeInBytes": 96,
+          "outputPositions": 3,
+          "outputDataSizeInBytes": 96
+        },
+        {
+          "operatorType": "TaskOutputOperator",
+          "planNodeId": "9",
+          "totalDrivers": 16,
+          "inputPositions": 3,
+          "inputDataSizeInBytes": 96,
+          "outputPositions": 3,
+          "outputDataSizeInBytes": 96
+        }
+      ]
+    },
+    {
+      "fragment": "1",
+      "taskCount": 2,
+      "workers": 2,
+      "operators": [
+        {
+          "operatorType": "LocalExchangeSourceOperator",
+          "planNodeId": "422",
+          "totalDrivers": 32,
+          "inputPositions": 8166238,
+          "inputDataSizeInBytes": 195989712,
+          "outputPositions": 8166238,
+          "outputDataSizeInBytes": 195989712
+        },
+        {
+          "operatorType": "HashAggregationOperator",
+          "planNodeId": "4",
+          "totalDrivers": 32,
+          "inputPositions": 8166238,
+          "inputDataSizeInBytes": 195989712,
+          "outputPositions": 3,
+          "outputDataSizeInBytes": 123
+        },
+        {
+          "operatorType": "ExchangeOperator",
+          "planNodeId": "389",
+          "totalDrivers": 32,
+          "inputPositions": 8166238,
+          "inputDataSizeInBytes": 195989712,
+          "outputPositions": 8166238,
+          "outputDataSizeInBytes": 195989712
+        },
+        {
+          "operatorType": "FilterAndProjectOperator",
+          "planNodeId": "472",
+          "totalDrivers": 32,
+          "inputPositions": 3,
+          "inputDataSizeInBytes": 123,
+          "outputPositions": 3,
+          "outputDataSizeInBytes": 96
+        },
+        {
+          "operatorType": "LocalExchangeSinkOperator",
+          "planNodeId": "422",
+          "totalDrivers": 32,
+          "inputPositions": 8166238,
+          "inputDataSizeInBytes": 195989712,
+          "outputPositions": 8166238,
+          "outputDataSizeInBytes": 195989712
+        },
+        {
+          "operatorType": "TaskOutputOperator",
+          "planNodeId": "472",
+          "totalDrivers": 32,
+          "inputPositions": 3,
+          "inputDataSizeInBytes": 96,
+          "outputPositions": 3,
+          "outputDataSizeInBytes": 96
+        }
+      ]
+    },
+    {
+      "fragment": "2",
+      "taskCount": 2,
+      "workers": 2,
+      "operators": [
+        {
+          "operatorType": "ScanFilterAndProjectOperator",
+          "planNodeId": "2",
+          "totalDrivers": 4,
+          "inputPositions": 15000000,
+          "inputDataSizeInBytes": 0,
+          "outputPositions": 8166238,
+          "outputDataSizeInBytes": 195989712
+        },
+        {
+          "operatorType": "PartitionedOutputOperator",
+          "planNodeId": "2",
+          "totalDrivers": 4,
+          "inputPositions": 8166238,
+          "inputDataSizeInBytes": 195989712,
+          "outputPositions": 8166238,
+          "outputDataSizeInBytes": 195989712
+        }
+      ]
+    }
+  ]
+}
