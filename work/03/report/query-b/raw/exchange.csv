@@ -1,0 +1,3 @@
+strategy,query_id,scanned_rows,exchange_rows,exchange_bytes,matched_orders
+ALWAYS,20270102_140327_00009_q2tvi,15000000,12,636,8166238
+NEVER,20270102_140350_00012_q2tvi,15000000,8166238,195989712,8166238

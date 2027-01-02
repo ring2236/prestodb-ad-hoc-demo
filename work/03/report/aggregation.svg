@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="535" viewBox="0 0 1560 535" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif">
+<title>分布式分组聚合中同键的小计如何汇合</title>
+<desc>示例有两路输入。上路 A 组两笔共 20，B 组一笔共 5。下路 A 组一笔共 4，B 组两笔共 15。按键分区后，A 组三笔共 24，B 组三笔共 20。</desc>
+<defs>
+<marker id="A" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#007568"/></marker>
+<marker id="B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#855025"/></marker>
+<marker id="N" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#627c8f"/></marker>
+</defs>
+<rect x="0" y="0" width="1560" height="535" rx="16" fill="#f2f6f9"/>
+<path d="M25 91H1535" stroke="#c0ceda" stroke-width="2"/>
+<g text-anchor="middle">
+<text x="159" y="58" font-size="36" font-weight="bold" fill="#193953">扫描与过滤</text>
+<text x="551" y="58" font-size="36" font-weight="bold" fill="#193953">局部聚合</text>
+<text x="975" y="58" font-size="36" font-weight="bold" fill="#193953">Exchange 按键分区</text>
+<text x="1361" y="58" font-size="36" font-weight="bold" fill="#193953">最终聚合</text>
+<rect x="28" y="116" width="261" height="166" rx="12" fill="#fff" stroke="#b2c5d4" stroke-width="2"/>
+<text x="158" y="183" font-size="34" font-weight="bold" fill="#193953">输入一</text>
+<text x="158" y="238" font-size="35" font-weight="normal" fill="#36566e">A12  A8  B5</text>
+<path d="M302 199H361" stroke="#627c8f" stroke-width="5" marker-end="url(#N)"/>
+<rect x="376" y="116" width="353" height="166" rx="12" fill="#fff" stroke="#b2c5d4" stroke-width="2"/>
+<path d="M392 199H713" stroke="#cad6e1" stroke-width="2"/>
+<text x="551" y="173" font-size="35" font-weight="bold" fill="#007568">A   2 笔，共 20</text>
+<text x="551" y="252" font-size="35" font-weight="bold" fill="#855025">B   1 笔，共 5</text>
+<rect x="1196" y="116" width="333" height="166" rx="12" fill="#e2f3ee" stroke="#7bbdb2" stroke-width="2"/>
+<text x="1362" y="184" font-size="36" font-weight="bold" fill="#007568">A 组</text>
+<text x="1362" y="243" font-size="39" font-weight="bold" fill="#007568">3 笔，共 24</text>
+<rect x="28" y="334" width="261" height="166" rx="12" fill="#fff" stroke="#b2c5d4" stroke-width="2"/>
+<text x="158" y="401" font-size="34" font-weight="bold" fill="#193953">输入二</text>
+<text x="158" y="456" font-size="35" font-weight="normal" fill="#36566e">B9  A4  B6</text>
+<path d="M302 417H361" stroke="#627c8f" stroke-width="5" marker-end="url(#N)"/>
+<rect x="376" y="334" width="353" height="166" rx="12" fill="#fff" stroke="#b2c5d4" stroke-width="2"/>
+<path d="M392 417H713" stroke="#cad6e1" stroke-width="2"/>
+<text x="551" y="391" font-size="35" font-weight="bold" fill="#007568">A   1 笔，共 4</text>
+<text x="551" y="470" font-size="35" font-weight="bold" fill="#855025">B   2 笔，共 15</text>
+<rect x="1196" y="334" width="333" height="166" rx="12" fill="#fbefe4" stroke="#cda67e" stroke-width="2"/>
+<text x="1362" y="402" font-size="36" font-weight="bold" fill="#855025">B 组</text>
+<text x="1362" y="461" font-size="39" font-weight="bold" fill="#855025">3 笔，共 20</text>
+<path d="M741 158H1180" fill="none" stroke="#f2f6f9" stroke-width="17"/>
+<path d="M741 158H1180" fill="none" stroke="#007568" stroke-width="6" marker-end="url(#A)"/>
+<path d="M741 458H1180" fill="none" stroke="#f2f6f9" stroke-width="17"/>
+<path d="M741 458H1180" fill="none" stroke="#855025" stroke-width="6" marker-end="url(#B)"/>
+<path d="M741 240 C930 240 990 376 1180 376" fill="none" stroke="#f2f6f9" stroke-width="17"/>
+<path d="M741 240 C930 240 990 376 1180 376" fill="none" stroke="#855025" stroke-width="6" marker-end="url(#B)"/>
+<path d="M741 376 C930 376 990 240 1180 240" fill="none" stroke="#f2f6f9" stroke-width="17"/>
+<path d="M741 376 C930 376 990 240 1180 240" fill="none" stroke="#007568" stroke-width="6" marker-end="url(#A)"/>
+</g></svg>
