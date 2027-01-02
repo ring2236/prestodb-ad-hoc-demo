@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="628" viewBox="0 0 1480 628" font-family="Microsoft YaHei, Noto Sans CJK SC, PingFang SC, sans-serif" role="img" aria-labelledby="title desc">
+  <title id="title">广播 Join 与分区 Join 的数据分发</title>
+  <desc id="desc">B 表示建表侧，P 表示探测侧，下标表示连接键。Worker 1 初始有 B₁ 和 P₂，Worker 2 初始有 B₂ 和 P₁。广播时各节点复制建表侧，在本地探测。分区时两侧按同一规则分发，键 1 的记录在 Worker 1 匹配，键 2 的记录在 Worker 2 匹配。</desc>
+  <rect x="0" y="0" width="1480" height="628" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+  <path d="M740 8 V534" fill="none" stroke="#adbfcd" stroke-width="2.2"/>
+  <g id="broadcast" transform="translate(0 0)">
+    <g id="broadcast-heading">
+      <text x="14" y="44" text-anchor="start" font-size="37" font-weight="700" fill="#17334d">(a)  广播 Join</text>
+      <text x="702" y="43" text-anchor="end" font-size="29" font-weight="400" fill="#334f65">复制建表侧，探测侧留在本地</text>
+      <path d="M10 65 H710" fill="none" stroke="#17334d" stroke-width="2.7"/>
+    </g>
+    <g id="broadcast-workers">
+      <rect x="14" y="81" width="338" height="449" rx="8" fill="#f4f7fa" stroke="none" stroke-width="0"/>
+      <text x="183" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#17334d" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">Worker 1</text>
+      <rect x="368" y="81" width="338" height="449" rx="8" fill="#f4f7fa" stroke="none" stroke-width="0"/>
+      <text x="537" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#17334d" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">Worker 2</text>
+    </g>
+    <g id="broadcast-inputs">
+      <rect x="26" y="149" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="69" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₂</text>
+      <rect x="202" y="149" width="86" height="60" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="245" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₁</text>
+      <rect x="432" y="149" width="86" height="60" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="475" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₂</text>
+      <rect x="608" y="149" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="651" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₁</text>
+    </g>
+    <g id="broadcast-routing">
+      <path d="M69 215 L69.0 350.0" fill="none" stroke="#1e4e74" stroke-width="4"/>
+      <path d="M69.0 367.0 L60.2 349.0 L77.8 349.0 Z" fill="#1e4e74"/>
+      <path d="M651 215 L651.0 350.0" fill="none" stroke="#1e4e74" stroke-width="4"/>
+      <path d="M651.0 367.0 L642.2 349.0 L659.8 349.0 Z" fill="#1e4e74"/>
+      <path d="M235 215 L216.8 324.2" fill="none" stroke="#006d61" stroke-width="4"/>
+      <path d="M214.0 341.0 L208.3 321.8 L225.6 324.7 Z" fill="#006d61"/>
+      <path d="M485 215 L503.2 324.2" fill="none" stroke="#006d61" stroke-width="4"/>
+      <path d="M506.0 341.0 L494.4 324.7 L511.7 321.8 Z" fill="#006d61"/>
+      <path d="M257 215 L428.9 331.5" fill="none" stroke="#006d61" stroke-width="4.5"/>
+      <path d="M443.0 341.0 L423.2 338.2 L433.0 323.6 Z" fill="#006d61"/>
+      <path d="M463 215 L277 341" fill="none" stroke="#ffffff" stroke-width="16"/>
+      <path d="M463 215 L291.1 331.5" fill="none" stroke="#006d61" stroke-width="4.5"/>
+      <path d="M277.0 341.0 L287.0 323.6 L296.8 338.2 Z" fill="#006d61"/>
+    </g>
+    <g id="broadcast-worker-1-match">
+      <rect x="26" y="372" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="69" y="414" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₂</text>
+      <rect x="146" y="349" width="198" height="106" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="245" y="390" text-anchor="middle" font-size="29" font-weight="700" fill="#006d61">完整哈希表</text>
+      <text x="245" y="436" text-anchor="middle" font-size="38" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₁   B₂</text>
+      <path d="M116 402 L125.0 402.0" fill="none" stroke="#1e4e74" stroke-width="3.8"/>
+      <path d="M142.0 402.0 L124.0 410.8 L124.0 393.2 Z" fill="#1e4e74"/>
+      <text x="183" y="506" text-anchor="middle" font-size="32" font-weight="700" fill="#17334d">P₂  匹配  B₂</text>
+    </g>
+    <g id="broadcast-worker-2-match">
+      <rect x="608" y="372" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="651" y="414" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₁</text>
+      <rect x="376" y="349" width="198" height="106" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="475" y="390" text-anchor="middle" font-size="29" font-weight="700" fill="#006d61">完整哈希表</text>
+      <text x="475" y="436" text-anchor="middle" font-size="38" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₁   B₂</text>
+      <path d="M604 402 L595.0 402.0" fill="none" stroke="#1e4e74" stroke-width="3.8"/>
+      <path d="M578.0 402.0 L596.0 393.2 L596.0 410.8 Z" fill="#1e4e74"/>
+      <text x="537" y="506" text-anchor="middle" font-size="32" font-weight="700" fill="#17334d">P₁  匹配  B₁</text>
+    </g>
+  </g>
+  <g id="partitioned" transform="translate(760 0)">
+    <g id="partitioned-heading">
+      <text x="14" y="44" text-anchor="start" font-size="37" font-weight="700" fill="#17334d">(b)  分区 Join</text>
+      <text x="702" y="43" text-anchor="end" font-size="29" font-weight="400" fill="#334f65">两侧按同一哈希规则分区</text>
+      <path d="M10 65 H710" fill="none" stroke="#17334d" stroke-width="2.7"/>
+    </g>
+    <g id="partitioned-workers">
+      <rect x="14" y="81" width="338" height="449" rx="8" fill="#f4f7fa" stroke="none" stroke-width="0"/>
+      <text x="183" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#17334d" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">Worker 1</text>
+      <rect x="368" y="81" width="338" height="449" rx="8" fill="#f4f7fa" stroke="none" stroke-width="0"/>
+      <text x="537" y="122" text-anchor="middle" font-size="34" font-weight="700" fill="#17334d" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">Worker 2</text>
+    </g>
+    <g id="partitioned-inputs">
+      <rect x="26" y="149" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="69" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₂</text>
+      <rect x="202" y="149" width="86" height="60" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="245" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₁</text>
+      <rect x="432" y="149" width="86" height="60" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="475" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₂</text>
+      <rect x="608" y="149" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="651" y="191" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₁</text>
+    </g>
+    <g id="partitioned-routing">
+      <path d="M245 215 L245.0 324.0" fill="none" stroke="#006d61" stroke-width="4"/>
+      <path d="M245.0 341.0 L236.2 323.0 L253.8 323.0 Z" fill="#006d61"/>
+      <path d="M475 215 L475.0 324.0" fill="none" stroke="#006d61" stroke-width="4"/>
+      <path d="M475.0 341.0 L466.2 323.0 L483.8 323.0 Z" fill="#006d61"/>
+      <path d="M69 215 Q69 240 117 240 H179 C 301 240 419 320 541 320 H603 Q651 320 651 351" fill="none" stroke="#ffffff" stroke-width="16"/>
+      <path d="M69 215 Q69 240 117 240 H179 C 301 240 419 320 541 320 H603 Q651 320 651 351" fill="none" stroke="#1e4e74" stroke-width="4.5"/>
+      <path d="M651 349 L651.0 350.0" fill="none" stroke="#1e4e74" stroke-width="4.5"/>
+      <path d="M651.0 367.0 L642.2 349.0 L659.8 349.0 Z" fill="#1e4e74"/>
+      <path d="M651 215 Q651 240 603 240 H541 C 419 240 301 320 179 320 H117 Q69 320 69 351" fill="none" stroke="#ffffff" stroke-width="16"/>
+      <path d="M651 215 Q651 240 603 240 H541 C 419 240 301 320 179 320 H117 Q69 320 69 351" fill="none" stroke="#1e4e74" stroke-width="4.5"/>
+      <path d="M69 349 L69.0 350.0" fill="none" stroke="#1e4e74" stroke-width="4.5"/>
+      <path d="M69.0 367.0 L60.2 349.0 L77.8 349.0 Z" fill="#1e4e74"/>
+    </g>
+    <g id="partitioned-worker-1-match">
+      <rect x="26" y="372" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="69" y="414" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₁</text>
+      <rect x="146" y="349" width="198" height="106" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="245" y="390" text-anchor="middle" font-size="29" font-weight="700" fill="#006d61">局部哈希表</text>
+      <text x="245" y="436" text-anchor="middle" font-size="38" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₁</text>
+      <path d="M116 402 L125.0 402.0" fill="none" stroke="#1e4e74" stroke-width="3.8"/>
+      <path d="M142.0 402.0 L124.0 410.8 L124.0 393.2 Z" fill="#1e4e74"/>
+      <text x="183" y="506" text-anchor="middle" font-size="32" font-weight="700" fill="#17334d">P₁  匹配  B₁</text>
+    </g>
+    <g id="partitioned-worker-2-match">
+      <rect x="608" y="372" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+      <text x="651" y="414" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P₂</text>
+      <rect x="376" y="349" width="198" height="106" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+      <text x="475" y="390" text-anchor="middle" font-size="29" font-weight="700" fill="#006d61">局部哈希表</text>
+      <text x="475" y="436" text-anchor="middle" font-size="38" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B₂</text>
+      <path d="M604 402 L595.0 402.0" fill="none" stroke="#1e4e74" stroke-width="3.8"/>
+      <path d="M578.0 402.0 L596.0 393.2 L596.0 410.8 Z" fill="#1e4e74"/>
+      <text x="537" y="506" text-anchor="middle" font-size="32" font-weight="700" fill="#17334d">P₂  匹配  B₂</text>
+    </g>
+  </g>
+  <g id="legend">
+    <path d="M10 548 H1470" fill="none" stroke="#adbfcd" stroke-width="2.2"/>
+    <rect x="290" y="560" width="86" height="60" rx="5" fill="#e1f3ee" stroke="#006d61" stroke-width="2.7"/>
+    <text x="333" y="602" text-anchor="middle" font-size="37" font-weight="700" fill="#006d61" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">B</text>
+    <text x="394" y="600" text-anchor="start" font-size="29" font-weight="400" fill="#17334d">建表侧</text>
+    <rect x="582" y="560" width="86" height="60" rx="30" fill="#e3eff8" stroke="#1e4e74" stroke-width="2.7"/>
+    <text x="625" y="602" text-anchor="middle" font-size="37" font-weight="700" fill="#1e4e74" font-family="Segoe UI, DejaVu Sans, Arial, sans-serif">P</text>
+    <text x="686" y="600" text-anchor="start" font-size="29" font-weight="400" fill="#17334d">探测侧</text>
+    <text x="1041" y="600" text-anchor="middle" font-size="29" font-weight="400" fill="#334f65">下标表示连接键的值</text>
+  </g>
+</svg>
