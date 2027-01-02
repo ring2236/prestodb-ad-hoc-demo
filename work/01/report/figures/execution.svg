@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="530" viewBox="0 0 1240 530">
+<rect width="1240" height="100%" fill="white"/>
+<rect x="10" y="8" width="1220" height="236" rx="10" fill="#F2F6FA"/>
+<text x="36" y="50" font-size="29" fill="#152F4A" font-weight="700" text-anchor="start" font-family="Noto Sans CJK SC">早期 Hive on MapReduce</text>
+<text x="39" y="115" font-size="23" fill="#425A70" font-weight="500" text-anchor="start" font-family="Noto Sans CJK SC">上游</text>
+<text x="39" y="188" font-size="23" fill="#425A70" font-weight="500" text-anchor="start" font-family="Noto Sans CJK SC">下游</text>
+<rect x="10" y="261" width="1220" height="236" rx="10" fill="#F2F6FA"/>
+<text x="36" y="303" font-size="29" fill="#152F4A" font-weight="700" text-anchor="start" font-family="Noto Sans CJK SC">PrestoDB   ·   常驻进程</text>
+<text x="39" y="368" font-size="23" fill="#425A70" font-weight="500" text-anchor="start" font-family="Noto Sans CJK SC">上游</text>
+<text x="39" y="441" font-size="23" fill="#425A70" font-weight="500" text-anchor="start" font-family="Noto Sans CJK SC">下游</text>
+<text x="1200" y="49" font-size="23" fill="#A7461F" font-weight="600" text-anchor="end" font-family="Noto Sans CJK SC">作业间通过文件传递数据</text>
+<rect x="147" y="83" width="126" height="48" rx="7" fill="#A7461F"/>
+<text x="210.0" y="115" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">启动作业</text>
+<rect x="278" y="83" width="296" height="48" rx="7" fill="#285CA0"/>
+<text x="426.0" y="115" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">并行处理</text>
+<rect x="579" y="83" width="140" height="48" rx="7" fill="#285CA0"/>
+<text x="649.0" y="115" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">写出文件</text>
+<path d="M728 71 L728 221" stroke="#A7461F" stroke-width="3" stroke-dasharray="6 5"/>
+<path d="M152 179 L711 179" stroke="#A7461F" stroke-width="3" stroke-dasharray="7 5"/>
+<rect x="289" y="154" width="283" height="49" rx="0" fill="#F2F6FA"/>
+<text x="430" y="187" font-size="23" fill="#A7461F" font-weight="500" text-anchor="middle" font-family="Noto Sans CJK SC">等待上游作业结束</text>
+<rect x="737" y="156" width="122" height="48" rx="7" fill="#A7461F"/>
+<text x="798.0" y="188" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">启动作业</text>
+<rect x="864" y="156" width="125" height="48" rx="7" fill="#007D72"/>
+<text x="926.5" y="188" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">读回文件</text>
+<rect x="994" y="156" width="200" height="48" rx="7" fill="#007D72"/>
+<text x="1094.0" y="188" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">继续计算</text>
+<text x="1200" y="302" font-size="23" fill="#007D72" font-weight="600" text-anchor="end" font-family="Noto Sans CJK SC">相邻阶段通过流式交换传递数据</text>
+<rect x="414" y="317" width="481" height="160" rx="6" fill="#D5EBE8"/>
+<rect x="147" y="336" width="181" height="48" rx="7" fill="#425A70"/>
+<text x="237.5" y="368" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">分派任务</text>
+<rect x="333" y="336" width="562" height="48" rx="7" fill="#285CA0"/>
+<text x="614.0" y="368" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">扫描数据，分批发送小计</text>
+<rect x="414" y="409" width="546" height="48" rx="7" fill="#007D72"/>
+<text x="687.0" y="441" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">接收小计，增量合并</text>
+<rect x="965" y="409" width="229" height="48" rx="7" fill="#152F4A"/>
+<text x="1079.5" y="441" font-size="22" fill="white" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">完成汇总</text>
+<path d="M438 384 L438 397" stroke="#007D72" stroke-width="3" stroke-dasharray="none"/>
+<path d="M438 406 l-8 -11 h16 Z" fill="#007D72"/>
+<path d="M648 384 L648 397" stroke="#007D72" stroke-width="3" stroke-dasharray="none"/>
+<path d="M648 406 l-8 -11 h16 Z" fill="#007D72"/>
+<path d="M861 384 L861 397" stroke="#007D72" stroke-width="3" stroke-dasharray="none"/>
+<path d="M861 406 l-8 -11 h16 Z" fill="#007D72"/>
+<text x="652" y="476" font-size="18" fill="#007D72" font-weight="600" text-anchor="middle" font-family="Noto Sans CJK SC">阶段重叠区间</text>
+<path d="M146 507 L1029 507" stroke="#425A70" stroke-width="4" stroke-dasharray="none"/>
+<path d="M1044 507 l-17 -9 v18 Z" fill="#425A70"/>
+<text x="1204" y="515" font-size="22" fill="#425A70" font-weight="500" text-anchor="end" font-family="Noto Sans CJK SC">时间方向</text>
+</svg>

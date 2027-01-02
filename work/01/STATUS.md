@@ -1,4 +1,14 @@
-# 01 · 实验复核与交接
+# 01 · 课程报告与实验复核
+
+## 课程报告
+
+- **状态**　第 1 章和摘要初稿已完成，待各章齐稿后统稿。
+- **正文**　[第 1 章　PrestoDB 概述](report/chapter.md) · [Word](report/PrestoDB-01.docx) · [PDF](report/PrestoDB-01.pdf) · [合稿短版](report/short.md)。
+- **配套材料**　[摘要初稿](report/abstract.md) · [图 1.1 执行时序](report/figures/execution.png) · [SVG 源图](report/figures/execution.svg) · [参考文献](report/refs.md)。
+- **核对**　正文按引用次序列出六项外部来源。图 1.1 仅表示执行顺序和阶段重叠关系。
+- **交接**　待第 3.1 节正文与第 4 章采用版本确认后，01 统一核对章节导读、摘要、图表、引用和署名，撰写全文结论与小组分工。
+
+## 课堂汇报阶段的实验复核与交接
 
 - **状态** 待校对。05 的正式实验已离线复核，03、04 的技术交接待更新。
 - **本次变化** 增加可重复执行的三轮对照实验检查，对照默认与固定策略的三份计划，核实 Fragment 3 流水线边界，修复 README 的 Driver 源码链接。
