@@ -1,0 +1,20 @@
+[
+  [
+    [
+      {
+        "Plan": {
+          "Node Type": "Seq Scan",
+          "Parallel Aware": false,
+          "Async Capable": false,
+          "Relation Name": "orders_sf1",
+          "Alias": "orders_sf1",
+          "Startup Cost": 0.0,
+          "Total Cost": 30609.0,
+          "Plan Rows": 372990,
+          "Plan Width": 16,
+          "Filter": "((orderkey >= 1500000) AND (orderkey < 3000000))"
+        }
+      }
+    ]
+  ]
+]

@@ -1,0 +1,69 @@
+{
+  "version": [
+    [
+      "16.16"
+    ]
+  ],
+  "max_parallel_workers_per_gather": [
+    [
+      "0"
+    ]
+  ],
+  "customer_groups": {
+    "by_group_count_min_max_sum": [
+      [
+        "enterprise",
+        1,
+        4,
+        4,
+        4
+      ],
+      [
+        "retail",
+        2,
+        1,
+        2,
+        3
+      ]
+    ],
+    "sha256_csv": "464a82b8e0efad32a61e3f4521522f22f8602f22ae667d3ddfb846e575898255"
+  },
+  "groups_10k": {
+    "by_group_count_min_max_sum": [
+      [
+        "enterprise",
+        4000,
+        3,
+        9999,
+        20004000
+      ],
+      [
+        "retail",
+        6000,
+        1,
+        10000,
+        30001000
+      ]
+    ],
+    "sha256_csv": "c8c1f96e0ce587603850102cf6d0e6a66bf3cc7fb56c8aa0c1caba986d6c9120"
+  },
+  "groups_500k": {
+    "by_group_count_min_max_sum": [
+      [
+        "enterprise",
+        200000,
+        3,
+        499999,
+        50000200000
+      ],
+      [
+        "retail",
+        300000,
+        1,
+        500000,
+        75000050000
+      ]
+    ],
+    "sha256_csv": "22fea956ee67059a3803a3b9d822a6ea8413e08e77d95dc7033a2bd8e28a2d2f"
+  }
+}

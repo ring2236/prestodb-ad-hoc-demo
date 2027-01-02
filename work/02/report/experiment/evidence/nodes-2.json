@@ -1,0 +1,23 @@
+[
+  [
+    "coordinator",
+    "http://127.0.0.1:28080",
+    "0.298.1-9e1b45f",
+    true,
+    "active"
+  ],
+  [
+    "worker1",
+    "http://127.0.0.1:28081",
+    "0.298.1-9e1b45f",
+    false,
+    "active"
+  ],
+  [
+    "worker2",
+    "http://127.0.0.1:28082",
+    "0.298.1-9e1b45f",
+    false,
+    "active"
+  ]
+]
